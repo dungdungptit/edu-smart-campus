@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+/* Design tokens — EduSmart Campus (ui-ux-pro-max: Swiss minimal + Vietnamese Friendly type) */
+@theme {
+  /* Typography: Manrope cho cả tiêu đề (800) và nội dung (400–600) — có bộ chữ tiếng Việt */
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Manrope", ui-sans-serif, system-ui, sans-serif;
+
+  /* Bảng màu kiểu trường đại học: đỏ thương hiệu · xanh navy · vàng nhấn · nền xám trắng */
+  --color-paper: #F4F5F8;
+  --color-white: #FFFFFF;
+
+  --color-ink-50: #F4F5F8;
+  --color-ink-100: #ECEEF3;
+  --color-ink-200: #DDE1EA;
+  --color-ink-300: #C3C9D6;
+  --color-ink-400: #8E97AB;
+  --color-ink-500: #5F6880;
+  --color-ink-600: #475069;
+  --color-ink-700: #323A54;
+  --color-ink-800: #1D2747;
+  --color-ink-900: #0F1D45; /* navy */
+
+  --color-brand-50: #FDEDEF;
+  --color-brand-100: #F9D5D9;
+  --color-brand-200: #F0A9B1;
+  --color-brand-300: #E27A86;
+  --color-brand-400: #D04C5C;
+  --color-brand-500: #C22C3D;
+  --color-brand-600: #B21E2E; /* đỏ thương hiệu */
+  --color-brand-700: #931725;
+  --color-brand-800: #74121D;
+  --color-brand-900: #5A0E17;
+
+  --color-iris-50: #EEF2FA;
+  --color-iris-100: #DAE2F4;
+  --color-iris-500: #2D4B9B;
+  --color-iris-600: #1F3A85;
+  --color-iris-700: #172C67;
+
+  --color-mint-50: #E8F5EE;
+  --color-mint-100: #CBE8D7;
+  --color-mint-600: #1D7A4B;
+  --color-mint-700: #165F3A;
+
+  --color-sun-50: #FCF6E5;
+  --color-sun-100: #F5E7BD;
+  --color-sun-500: #C79A1E;
+  --color-sun-700: #8A6A10;
+
+  --color-red-50: #FDEDEF;
+  --color-red-100: #F9D5D9;
+  --color-red-500: #C22C3D;
+  --color-red-600: #B21E2E;
+  --color-red-700: #931725;
+
+  /* Bo góc nhỏ, không pill */
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 4px;
+  --radius-2xl: 6px;
+  --radius-3xl: 6px;
+  --radius-full: 3px;
+
+  --shadow-soft: 0 1px 2px rgb(15 29 69 / 0.05);
+  --shadow-lift: 0 8px 24px -12px rgb(15 29 69 / 0.22);
+  --shadow-brand: 0 0 #0000;
+
+  --animate-fade-up: fade-up 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-fade-in: fade-in 0.25s ease-out both;
+  --animate-shimmer: shimmer 1.4s linear infinite;
+  @keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes shimmer { from { background-position: -400px 0; } to { background-position: 400px 0; } }
+}
+
+html, body, #root { height: 100%; }
+html, body { overflow: hidden; }
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background-color: var(--color-paper);
+  color: var(--color-ink-900);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, .font-display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--color-ink-900);
+}
+.eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-brand-600);
+}
+.rule { border-color: var(--color-ink-900); }
+::selection { background: var(--color-brand-200); }
+button, [role="button"], a { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; border-radius: 8px; }
+
+.skeleton {
+  background: linear-gradient(90deg, var(--color-ink-100) 0%, var(--color-ink-200) 50%, var(--color-ink-100) 100%);
+  background-size: 800px 100%;
+  animation: var(--animate-shimmer);
+}
+.accordion { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.accordion[data-open="true"] { grid-template-rows: 1fr; }
+.accordion > div { overflow: hidden; }
+
+.scroll-thin { scrollbar-width: thin; scrollbar-color: var(--color-ink-300) transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
