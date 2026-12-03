@@ -1,4 +1,5 @@
 # EduSmart Campus
+nTrang web: https://edu-smart-campus.vercel.app — mỗi lần push lên nhánh `main`, Vercel tự build và deploy.
 
 Giao diện nền tảng học tập & thư viện số (React + Vite + Tailwind CSS v4), dựng từ `data.json` (26 nhóm, 87 tính năng, 375 thao tác).
 
