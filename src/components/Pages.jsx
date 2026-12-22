@@ -220,6 +220,34 @@ export function GroupPage({ route, go }) {
   );
 }
 
+/* Mục lục các chức năng cùng nhóm mà vai trò hiện tại được dùng */
+function InSection({ uc, role, go }) {
+  const list = useMemo(() => groupsFor(role).find((g) => g.gi === uc.gi)?.usecases || [], [role, uc.gi]);
+  return (
+    <nav aria-label="Trong mục này" className="overflow-hidden rounded-[4px] border border-ink-200 bg-white">
+      <div className="flex items-center justify-between gap-3 border-b border-ink-200 px-4 py-2.5">
+        <p className="text-[13px] font-bold text-ink-800">Trong mục này</p>
+        <span className="text-[12px] font-medium text-ink-500">{list.length} chức năng</span>
+      </div>
+      <ol>
+        {list.map((u, i) => {
+          const cur = u.fi === uc.fi;
+          return (
+            <li key={u.stt}>
+              <button onClick={() => go({ gi: u.gi, fi: u.fi })} aria-current={cur ? 'page' : undefined}
+                className={cx('flex w-full items-start gap-2.5 border-b border-ink-200/70 border-l-[3px] px-4 py-2.5 text-left text-[13px] leading-snug last:border-b-0',
+                  cur ? 'border-l-brand-600 bg-brand-50 font-bold text-brand-700' : 'border-l-transparent font-medium text-ink-700 hover:bg-ink-50 hover:text-ink-900')}>
+                <span className="w-4 shrink-0 tabular-nums text-ink-400">{i + 1}</span>
+                <span className="min-w-0 flex-1">{u.name}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}
+
 /* ================= Trang một use case ================= */
 export function UseCasePage({ route, go }) {
   const uc = GROUPS[route.gi].usecases[route.fi];
@@ -237,9 +265,10 @@ export function UseCasePage({ route, go }) {
         </div>
       </section>
       <div className="mx-auto grid max-w-[1320px] gap-6 px-5 py-6 sm:px-8 lg:grid-cols-[330px_minmax(0,1fr)]">
-        <div className="space-y-5 lg:sticky lg:top-20 lg:self-start">
+        <div className="space-y-5 lg:self-start">
           <TxControls uc={uc} activeTi={tx.ti} onOpen={(t) => go({ gi: uc.gi, fi: uc.fi, ti: t })} />
           <QuickView uc={uc} />
+          <InSection uc={uc} role={route.role} go={go} />
         </div>
         <TxWorkspace key={`${uc.stt}-${tx.ti}`} uc={uc} tx={tx} role={route.role} initialDone={route.done} />
       </div>
