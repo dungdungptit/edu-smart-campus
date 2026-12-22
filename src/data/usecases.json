@@ -1,0 +1,2472 @@
+[
+ {
+  "name": "Đề xuất lộ trình học tập cá nhân hóa (AI)",
+  "usecases": [
+   {
+    "stt": "266",
+    "name": "Gợi ý môn học tiếp theo",
+    "overview": "Hệ thống phân tích kết quả các môn đã học để gợi ý môn nên đăng ký ở kỳ tiếp theo. Mô hình sẽ dựa trên chương trình đào tạo, thời gian đào tạo, đăng ký của kỳ hiện tại, kết quả học tập của sinh viên, định hướng sinh viên từ đó gợi ý học phần phù hợp.",
+    "role": "sv",
+    "tx": [
+     {
+      "action": "xem danh sách môn học được gợi ý cho kỳ tiếp theo",
+      "result": "hiển thị danh sách môn học được gợi ý"
+     },
+     {
+      "action": "xem lý do gợi ý của một môn học",
+      "result": "hiển thị các căn cứ gợi ý gồm kết quả học tập, chương trình đào tạo và định hướng của sinh viên"
+     },
+     {
+      "action": "lọc danh sách môn học được gợi ý theo kỳ học",
+      "result": "hiển thị danh sách môn học được gợi ý thuộc kỳ học đã chọn"
+     },
+     {
+      "action": "thêm một môn học được gợi ý vào giỏ đăng ký",
+      "result": "cập nhật giỏ đăng ký và hiển thị thông báo thêm thành công"
+     },
+     {
+      "action": "đánh giá mức độ hữu ích của gợi ý",
+      "result": "ghi nhận đánh giá và hiển thị thông báo đã tiếp nhận"
+     },
+     {
+      "action": "xem lịch sử gợi ý đã nhận",
+      "result": "hiển thị danh sách các gợi ý theo từng kỳ học"
+     }
+    ]
+   },
+   {
+    "stt": "267",
+    "name": "Đề xuất tốc độ học phù hợp",
+    "overview": "Hệ thống gợi ý sinh viên nên học nhanh hay chậm lại dựa trên năng lực đã thể hiện. Tốc độ học ở đây bao gồm số lượng tín chỉ/ học phần học tập mỗi kì, sao cho phù hợp với từng sinh viên; dựa trên dữ liệu đã có từ các khóa học trước.",
+    "role": "cv",
+    "tx": [
+     {
+      "action": "xem khuyến nghị tốc độ học kỳ tới của một sinh viên",
+      "result": "hiển thị số tín chỉ và số học phần được khuyến nghị"
+     },
+     {
+      "action": "xem lý do đề xuất tốc độ học",
+      "result": "hiển thị bảng so sánh kết quả học tập các kỳ trước của sinh viên"
+     },
+     {
+      "action": "điều chỉnh số tín chỉ trong khuyến nghị",
+      "result": "lưu khuyến nghị và hiển thị nội dung sau điều chỉnh"
+     },
+     {
+      "action": "duyệt khuyến nghị tốc độ học",
+      "result": "cập nhật trạng thái và hiển thị khuyến nghị ở trạng thái \"Đã duyệt\""
+     },
+     {
+      "action": "gửi khuyến nghị đã duyệt cho sinh viên",
+      "result": "gửi khuyến nghị và hiển thị thông báo gửi thành công"
+     },
+     {
+      "action": "xem lịch sử khuyến nghị đã gửi",
+      "result": "hiển thị danh sách khuyến nghị đã gửi theo từng kỳ học"
+     }
+    ]
+   },
+   {
+    "stt": "268",
+    "name": "Gợi ý học phần bổ sung",
+    "overview": "Hệ thống gợi ý các học phần tự chọn/bổ trợ giúp sinh viên củng cố kiến thức hoặc mở rộng kỹ năng, phu hợp CTĐT, mục tiêu, trình độ.",
+    "role": "sv",
+    "tx": [
+     {
+      "action": "xem danh sách học phần bổ sung được gợi ý",
+      "result": "hiển thị danh sách học phần tự chọn và bổ trợ phù hợp"
+     },
+     {
+      "action": "xem lý do gợi ý của một học phần",
+      "result": "hiển thị kiến thức hoặc kỹ năng mà học phần giúp củng cố"
+     },
+     {
+      "action": "lọc danh sách học phần gợi ý theo kỹ năng cần cải thiện",
+      "result": "hiển thị danh sách học phần tương ứng với kỹ năng đã chọn"
+     },
+     {
+      "action": "thêm một học phần gợi ý vào kế hoạch học tập",
+      "result": "cập nhật kế hoạch học tập và hiển thị thông báo thêm thành công"
+     },
+     {
+      "action": "xóa một học phần không phù hợp khỏi danh sách gợi ý",
+      "result": "hiển thị danh sách gợi ý sau khi xóa"
+     },
+     {
+      "action": "yêu cầu làm mới danh sách gợi ý",
+      "result": "phân tích lại kết quả học tập mới nhất và hiển thị danh sách gợi ý mới"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Thích ứng hóa nội dung học liệu (AI)",
+  "usecases": [
+   {
+    "stt": "269",
+    "name": "Tự động điều chỉnh độ khó câu hỏi",
+    "overview": "Mức độ khó câu hỏi luyện tập tự động tăng/giảm theo kết quả làm bài gần nhất và các tiêu chí chuyên gia được thiết lập.",
+    "role": "gv",
+    "tx": [
+     {
+      "action": "xem mức năng lực hiện tại của một sinh viên",
+      "result": "hiển thị mức năng lực kèm kết quả các bài làm gần nhất"
+     },
+     {
+      "action": "thiết lập ngưỡng tăng độ khó câu hỏi",
+      "result": "lưu ngưỡng tăng và hiển thị cấu hình đang áp dụng"
+     },
+     {
+      "action": "thiết lập ngưỡng giảm độ khó câu hỏi",
+      "result": "lưu ngưỡng giảm và hiển thị cấu hình đang áp dụng"
+     },
+     {
+      "action": "xem trước câu hỏi tiếp theo dành cho một sinh viên",
+      "result": "hiển thị câu hỏi có độ khó phù hợp với năng lực của sinh viên đó"
+     },
+     {
+      "action": "điều chỉnh thủ công độ khó áp dụng cho một sinh viên",
+      "result": "lưu mức độ khó mới và hiển thị thông báo cập nhật thành công"
+     },
+     {
+      "action": "xem báo cáo phân bố độ khó của lớp",
+      "result": "hiển thị biểu đồ tỷ lệ câu hỏi theo từng mức độ khó"
+     },
+     {
+      "action": "xem lịch sử điều chỉnh độ khó của một sinh viên",
+      "result": "hiển thị danh sách các lần điều chỉnh theo thời gian"
+     }
+    ]
+   },
+   {
+    "stt": "270",
+    "name": "Chọn video/học liệu phù hợp",
+    "overview": "Hệ thống chọn video/tài liệu phù hợp trình độ hiện tại thay vì phát một lộ trình chung.",
+    "role": "sv",
+    "tx": [
+     {
+      "action": "xem danh sách học liệu phù hợp với trình độ hiện tại",
+      "result": "hiển thị danh sách video và tài liệu phù hợp"
+     },
+     {
+      "action": "lọc học liệu theo mức trình độ",
+      "result": "hiển thị danh sách học liệu thuộc mức trình độ đã chọn"
+     },
+     {
+      "action": "mở một học liệu được chọn",
+      "result": "hiển thị nội dung học liệu"
+     },
+     {
+      "action": "yêu cầu đổi sang học liệu ở mức độ khác",
+      "result": "hiển thị học liệu thay thế cùng chủ đề ở mức độ đã chọn"
+     },
+     {
+      "action": "đánh giá mức độ phù hợp của học liệu",
+      "result": "ghi nhận đánh giá và hiển thị thông báo đã tiếp nhận"
+     }
+    ]
+   },
+   {
+    "stt": "271",
+    "name": "Cung cấp ví dụ thực tế theo quan tâm",
+    "overview": "Hệ thống chèn thêm ví dụ minh họa gắn với lĩnh vực sinh viên quan tâm để bài học dễ hiểu hơn.",
+    "role": "sv",
+    "tx": [
+     {
+      "action": "nhập lĩnh vực quan tâm vào hồ sơ học tập",
+      "result": "lưu thông tin và hiển thị lĩnh vực quan tâm đã khai báo"
+     },
+     {
+      "action": "chỉnh sửa lĩnh vực quan tâm đã khai báo",
+      "result": "cập nhật hồ sơ và hiển thị thông báo cập nhật thành công"
+     },
+     {
+      "action": "xem ví dụ thực tế trong bài học",
+      "result": "hiển thị ví dụ minh họa gắn với lĩnh vực quan tâm của sinh viên"
+     },
+     {
+      "action": "yêu cầu ví dụ khác thay cho ví dụ chưa phù hợp",
+      "result": "hiển thị ví dụ thay thế có cùng nội dung kiến thức"
+     },
+     {
+      "action": "đánh giá mức độ hữu ích của ví dụ",
+      "result": "ghi nhận đánh giá và hiển thị thông báo đã tiếp nhận"
+     }
+    ]
+   },
+   {
+    "stt": "271a",
+    "name": "Duyệt ví dụ thực tế do AI sinh",
+    "overview": "Giảng viên kiểm duyệt các ví dụ thực tế do AI sinh trước khi đưa vào bài học cho sinh viên.",
+    "role": "gv",
+    "tx": [
+     {
+      "action": "xem danh sách ví dụ chờ duyệt",
+      "result": "hiển thị danh sách ví dụ do AI sinh kèm trạng thái"
+     },
+     {
+      "action": "xem chi tiết một ví dụ",
+      "result": "hiển thị nội dung ví dụ kèm bài học liên quan"
+     },
+     {
+      "action": "chỉnh sửa nội dung ví dụ",
+      "result": "lưu thay đổi và hiển thị ví dụ sau chỉnh sửa"
+     },
+     {
+      "action": "duyệt một ví dụ",
+      "result": "cập nhật trạng thái và hiển thị ví dụ ở trạng thái \"Đã duyệt\""
+     },
+     {
+      "action": "từ chối một ví dụ không phù hợp",
+      "result": "cập nhật trạng thái và hiển thị ví dụ ở trạng thái \"Từ chối\""
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Tạo nội dung và câu hỏi học tập tự động (AI)",
+  "usecases": [
+   {
+    "stt": "272",
+    "name": "Sinh quiz từ học liệu",
+    "overview": "Giảng viên chọn một bài học liệu, AI tự sinh bộ câu hỏi quiz tương ứng.",
+    "role": "gv",
+    "tx": [
+     {
+      "action": "chọn học liệu để tạo quiz",
+      "result": "hiển thị thông tin học liệu và biểu mẫu cấu hình quiz"
+     },
+     {
+      "action": "thiết lập số lượng câu hỏi theo từng dạng",
+      "result": "lưu cấu hình và hiển thị cấu hình quiz đã thiết lập"
+     },
+     {
+      "action": "yêu cầu sinh quiz từ học liệu đã chọn",
+      "result": "sinh bộ câu hỏi và hiển thị bản xem trước của quiz"
+     },
+     {
+      "action": "chỉnh sửa một câu hỏi trong quiz",
+      "result": "lưu thay đổi và hiển thị câu hỏi sau chỉnh sửa"
+     },
+     {
+      "action": "lưu quiz vào ngân hàng câu hỏi",
+      "result": "lưu dữ liệu và hiển thị thông báo lưu thành công"
+     },
+     {
+      "action": "xuất bản quiz cho sinh viên",
+      "result": "cập nhật trạng thái và hiển thị quiz ở trạng thái \"Đã xuất bản\""
+     },
+     {
+      "action": "xóa quiz không còn sử dụng",
+      "result": "xóa quiz và hiển thị danh sách quiz sau khi xóa"
+     }
+    ]
+   },
+   {
+    "stt": "273",
+    "name": "Sinh đề kiểm tra ngẫu nhiên",
+    "overview": "Hệ thống tự động ghép đề kiểm tra ngẫu nhiên từ ngân hàng câu hỏi để mỗi sinh viên nhận một đề khác nhau.",
+    "role": "gv",
+    "tx": [
+     {
+      "action": "chọn ngân hàng câu hỏi dùng để ghép đề",
+      "result": "hiển thị thông tin ngân hàng câu hỏi gồm số lượng, chủ đề và độ khó"
+     },
+     {
+      "action": "thiết lập tiêu chí ghép đề",
+      "result": "lưu tiêu chí và hiển thị ma trận đề tương ứng"
+     },
+     {
+      "action": "yêu cầu sinh đề kiểm tra ngẫu nhiên",
+      "result": "ghép đề theo tiêu chí và hiển thị danh sách đề đã sinh"
+     },
+     {
+      "action": "xem chi tiết một đề kiểm tra",
+      "result": "hiển thị toàn bộ câu hỏi và đáp án của đề"
+     },
+     {
+      "action": "duyệt đề kiểm tra",
+      "result": "cập nhật trạng thái và hiển thị đề ở trạng thái \"Đã duyệt\""
+     },
+     {
+      "action": "xem danh sách đề được phân cho từng sinh viên",
+      "result": "hiển thị bảng sinh viên kèm mã đề tương ứng"
+     },
+     {
+      "action": "xuất đề kiểm tra ra tệp",
+      "result": "tạo tệp đề kiểm tra và hiển thị liên kết tải về"
+     }
+    ]
+   },
+   {
+    "stt": "274",
+    "name": "Sinh câu hỏi tự luận nâng cao",
+    "overview": "AI hỗ trợ sinh câu hỏi tự luận yêu cầu tư duy phân tích/tổng hợp, đa dạng hóa đề kiểm tra.",
+    "role": "gv",
+    "tx": [
+     {
+      "action": "chọn chủ đề cần ra câu hỏi tự luận",
+      "result": "hiển thị thông tin chủ đề và phạm vi kiến thức liên quan"
+     },
+     {
+      "action": "yêu cầu sinh câu hỏi tự luận theo chủ đề đã chọn",
+      "result": "sinh nội dung và hiển thị câu hỏi kèm đáp án mẫu"
+     },
+     {
+      "action": "chỉnh sửa nội dung câu hỏi",
+      "result": "lưu thay đổi và hiển thị câu hỏi sau chỉnh sửa"
+     },
+     {
+      "action": "chỉnh sửa đáp án mẫu",
+      "result": "lưu thay đổi và hiển thị đáp án mẫu sau chỉnh sửa"
+     },
+     {
+      "action": "gắn nhãn độ khó cho câu hỏi",
+      "result": "lưu nhãn và hiển thị câu hỏi kèm nhãn độ khó"
+     },
+     {
+      "action": "duyệt câu hỏi tự luận",
+      "result": "lưu câu hỏi vào ngân hàng đề tự luận và hiển thị thông báo duyệt thành công"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Giao và nộp bài tập",
+  "usecases": [
+   {
+    "stt": "287",
+    "name": "Hệ thống chấm điểm tự động (bài lập trình)",
+    "overview": "Sinh viên nộp bài tập lập trình, hệ thống tự động chạy test case và chấm điểm ngay.",
+    "role": "sv",
+    "tx": [
+     {
+      "action": "nộp bài lập trình",
+      "result": "tiếp nhận bài nộp và hiển thị thông báo nộp bài thành công"
+     },
+     {
+      "action": "xem kết quả chấm bài",
+      "result": "hiển thị điểm số và số test case đạt yêu cầu"
+     },
+     {
+      "action": "xem chi tiết lỗi của bài nộp",
+      "result": "hiển thị nhật ký lỗi theo từng test case"
+     },
+     {
+      "action": "xem test case đã dùng để chấm",
+      "result": "hiển thị danh sách test case được phép công khai"
+     },
+     {
+      "action": "nộp lại bài trong thời hạn cho phép",
+      "result": "chấm lại bài và hiển thị kết quả của lần nộp mới"
+     },
+     {
+      "action": "xem lịch sử các lần nộp bài",
+      "result": "hiển thị danh sách lần nộp kèm điểm tương ứng"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Tổ chức thi và chấm điểm tự động",
+  "usecases": [
+   {
+    "stt": "291",
+    "name": "AI chấm tự luận và phát hiện gian lận",
+    "overview": "AI hỗ trợ chấm bài tự luận và đưa nhận xét cho giảng viên tham khảo, đồng thời rà soát log hệ thống thi để phát hiện dấu hiệu gian lận.",
+    "role": "gv",
+    "tx": [
+     {
+      "action": "xem điểm AI chấm sơ bộ của một bài tự luận",
+      "result": "hiển thị điểm đề xuất theo từng tiêu chí"
+     },
+     {
+      "action": "xem nhận xét của AI về bài tự luận",
+      "result": "hiển thị nội dung nhận xét cho từng phần của bài làm"
+     },
+     {
+      "action": "điều chỉnh điểm do AI đề xuất",
+      "result": "lưu điểm mới và hiển thị kết quả chấm sau điều chỉnh"
+     },
+     {
+      "action": "xem báo cáo độ giống nhau giữa các bài nộp",
+      "result": "hiển thị tỷ lệ trùng khớp và các đoạn nội dung giống nhau"
+     },
+     {
+      "action": "xem danh sách cảnh báo nghi vấn gian lận",
+      "result": "hiển thị danh sách bài thi có dấu hiệu nghi vấn"
+     },
+     {
+      "action": "xem nhật ký hành vi làm bài của một sinh viên",
+      "result": "hiển thị các sự kiện thao tác trong thời gian thi"
+     },
+     {
+      "action": "ghi nhận kết luận đối với một trường hợp nghi vấn",
+      "result": "lưu kết luận và hiển thị trạng thái \"Đã xử lý\""
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Chống tua video khi học",
+  "usecases": [
+   {
+    "stt": "294",
+    "name": "AI phân tích hành vi xem video",
+    "overview": "Hệ thống theo dõi việc sinh viên có thực sự xem hết video bài giảng hay chỉ tua nhanh để điểm danh.",
+    "role": "gv",
+    "tx": [
+     {
+      "action": "xem tỷ lệ thời lượng video đã xem thực tế của một sinh viên",
+      "result": "hiển thị tỷ lệ phần trăm và các đoạn video đã xem"
+     },
+     {
+      "action": "thiết lập ngưỡng thời lượng xem để tính hoàn thành",
+      "result": "lưu ngưỡng và hiển thị cấu hình đang áp dụng"
+     },
+     {
+      "action": "xem báo cáo mức độ hoàn thành xem video của lớp",
+      "result": "hiển thị bảng tổng hợp theo từng sinh viên"
+     },
+     {
+      "action": "khóa chức năng tua nhanh phần chưa xem",
+      "result": "áp dụng cấu hình và hiển thị trạng thái \"Đã khóa tua\""
+     },
+     {
+      "action": "mở khóa chức năng tua nhanh",
+      "result": "áp dụng cấu hình và hiển thị trạng thái \"Cho phép tua\""
+     },
+     {
+      "action": "xem lịch sử xem video của một sinh viên",
+      "result": "hiển thị danh sách các lượt xem theo thời gian"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Gia sư ảo và trợ lý học tập (AI)",
+  "usecases": [
+   {
+    "stt": "295",
+    "name": "Chatbot học tập 24/7",
+    "overview": "Một chatbot luôn sẵn sàng trả lời câu hỏi của sinh viên bất kể giờ giấc.",
+    "role": "sv",
+    "tx": [
+     {
+      "action": "đặt câu hỏi cho chatbot",
+      "result": "phân tích câu hỏi và hiển thị câu trả lời"
+     },
+     {
+      "action": "chọn một câu hỏi liên quan được gợi ý",
+      "result": "hiển thị câu trả lời cho câu hỏi đã chọn"
+     },
+     {
+      "action": "đánh giá mức độ hữu ích của câu trả lời",
+      "result": "ghi nhận đánh giá và hiển thị thông báo đã tiếp nhận"
+     },
+     {
+      "action": "chuyển câu hỏi phức tạp cho giảng viên",
+      "result": "gửi câu hỏi và hiển thị trạng thái \"Đã chuyển giảng viên\""
+     },
+     {
+      "action": "xem lịch sử hội thoại",
+      "result": "hiển thị danh sách các hội thoại đã thực hiện"
+     }
+    ]
+   },
+   {
+    "stt": "296",
+    "name": "Trả lời câu hỏi dựa trên nội dung khóa học",
+    "overview": "Chatbot trả lời bám sát nội dung khóa học sinh viên đang học, không trả lời chung chung ngoài phạm vi.",
+    "role": "sv",
+    "tx": [
+     {
+      "action": "đặt câu hỏi về bài học đang xem",
+      "result": "hiển thị câu trả lời dựa trên nội dung khóa học"
+     },
+     {
+      "action": "xem trích dẫn nguồn của câu trả lời",
+      "result": "hiển thị danh sách học liệu được trích dẫn"
+     },
+     {
+      "action": "mở học liệu gốc từ trích dẫn",
+      "result": "hiển thị học liệu tại vị trí được trích dẫn"
+     },
+     {
+      "action": "đánh giá độ chính xác của câu trả lời",
+      "result": "ghi nhận đánh giá và hiển thị thông báo đã tiếp nhận"
+     },
+     {
+      "action": "xem lịch sử câu hỏi theo môn học",
+      "result": "hiển thị danh sách câu hỏi đã đặt của môn học đã chọn"
+     }
+    ]
+   },
+   {
+    "stt": "297",
+    "name": "Gợi ý phương pháp học",
+    "overview": "Chatbot gợi ý cách học phù hợp dựa trên tình hình học tập của sinh viên.",
+    "role": "sv",
+    "tx": [
+     {
+      "action": "đặt câu hỏi về cách học hiệu quả",
+      "result": "phân tích tình hình học tập và hiển thị phương pháp học được gợi ý"
+     },
+     {
+      "action": "xem chi tiết một phương pháp học được gợi ý",
+      "result": "hiển thị nội dung hướng dẫn và lý do gợi ý"
+     },
+     {
+      "action": "lưu phương pháp học vào kế hoạch cá nhân",
+      "result": "cập nhật kế hoạch và hiển thị thông báo lưu thành công"
+     },
+     {
+      "action": "đánh giá mức độ hiệu quả của phương pháp học",
+      "result": "ghi nhận đánh giá và hiển thị thông báo đã tiếp nhận"
+     },
+     {
+      "action": "yêu cầu gợi ý phương pháp học khác",
+      "result": "hiển thị phương pháp học thay thế"
+     },
+     {
+      "action": "xem lịch sử gợi ý đã nhận",
+      "result": "hiển thị danh sách các phương pháp học đã được gợi ý"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Phản hồi tức thì và chấm điểm tự động (AI)",
+  "usecases": [
+   {
+    "stt": "298",
+    "name": "AI chấm câu trả lời ngắn",
+    "overview": "Hệ thống tự động chấm điểm các câu trả lời ngắn mà không cần đợi giảng viên.",
+    "role": "gv",
+    "tx": [
+     {
+      "action": "xem danh sách câu trả lời ngắn đã được AI chấm",
+      "result": "hiển thị danh sách câu trả lời kèm điểm và độ tin cậy"
+     },
+     {
+      "action": "lọc các câu trả lời có độ tin cậy thấp",
+      "result": "hiển thị danh sách câu trả lời cần xem lại"
+     },
+     {
+      "action": "xem chi tiết kết quả chấm của một câu trả lời",
+      "result": "hiển thị nội dung trả lời, điểm và căn cứ chấm"
+     },
+     {
+      "action": "xem đáp án mẫu dùng để chấm",
+      "result": "hiển thị đáp án mẫu và thang điểm"
+     },
+     {
+      "action": "điều chỉnh điểm do AI chấm",
+      "result": "lưu điểm mới và hiển thị kết quả sau điều chỉnh"
+     }
+    ]
+   },
+   {
+    "stt": "299",
+    "name": "Phản hồi tức thì với gợi ý cải thiện",
+    "overview": "Ngay sau khi chấm, hệ thống đưa nhận xét giúp sinh viên biết cần cải thiện điểm nào.",
+    "role": "sv",
+    "tx": [
+     {
+      "action": "xem nhận xét của bài làm",
+      "result": "hiển thị các điểm cần cải thiện"
+     },
+     {
+      "action": "xem phân tích lỗi sai trong bài làm",
+      "result": "hiển thị từng lỗi sai kèm giải thích"
+     },
+     {
+      "action": "nộp lại câu trả lời đã chỉnh sửa theo nhận xét",
+      "result": "chấm lại câu trả lời và hiển thị nhận xét mới"
+     },
+     {
+      "action": "xem lịch sử nhận xét theo từng lần làm bài",
+      "result": "hiển thị danh sách nhận xét của các lần làm bài"
+     }
+    ]
+   },
+   {
+    "stt": "300",
+    "name": "AI gợi ý tài liệu học thêm",
+    "overview": "Dựa trên lỗi sai thường gặp, hệ thống gợi ý tài liệu ôn tập phù hợp.",
+    "role": "sv",
+    "tx": [
+     {
+      "action": "xem thống kê các dạng lỗi thường gặp của bản thân",
+      "result": "hiển thị danh sách dạng lỗi kèm tần suất mắc phải"
+     },
+     {
+      "action": "xem danh sách tài liệu học thêm được gợi ý",
+      "result": "hiển thị danh sách tài liệu tương ứng với từng dạng lỗi"
+     },
+     {
+      "action": "mở một tài liệu được gợi ý",
+      "result": "hiển thị nội dung tài liệu"
+     },
+     {
+      "action": "xem mức độ tiến bộ sau khi ôn tập",
+      "result": "hiển thị biểu đồ so sánh kết quả trước và sau ôn tập"
+     },
+     {
+      "action": "đánh giá mức độ hữu ích của tài liệu",
+      "result": "ghi nhận đánh giá và hiển thị thông báo đã tiếp nhận"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Tự động hóa tác vụ hành chính cho giáo viên (AI)",
+  "usecases": [
+   {
+    "stt": "301",
+    "name": "Tạo đề cương chi tiết cho môn học",
+    "overview": "AI hỗ trợ soạn đề cương môn học chi tiết dựa trên khung chương trình có sẵn.",
+    "role": "gv",
+    "tx": [
+     {
+      "action": "nhập thông tin cơ bản của môn học",
+      "result": "lưu thông tin và hiển thị khung chương trình tương ứng"
+     },
+     {
+      "action": "yêu cầu sinh đề cương chi tiết",
+      "result": "sinh nội dung và hiển thị bản nháp đề cương"
+     },
+     {
+      "action": "chỉnh sửa nội dung đề cương",
+      "result": "lưu thay đổi và hiển thị đề cương sau chỉnh sửa"
+     },
+     {
+      "action": "duyệt đề cương",
+      "result": "cập nhật trạng thái và hiển thị đề cương ở trạng thái \"Đã duyệt\""
+     },
+     {
+      "action": "ban hành đề cương chính thức",
+      "result": "lưu đề cương vào hồ sơ môn học và hiển thị thông báo ban hành thành công"
+     }
+    ]
+   },
+   {
+    "stt": "302",
+    "name": "Tổng hợp báo cáo điểm danh, kết quả học tập",
+    "overview": "Hệ thống tự động tổng hợp số liệu điểm danh và kết quả học tập thay vì giảng viên làm thủ công.",
+    "role": "gv",
+    "tx": [
+     {
+      "action": "yêu cầu tổng hợp báo cáo của một lớp",
+      "result": "tổng hợp số liệu và hiển thị báo cáo nháp về điểm danh, kết quả học tập"
+     },
+     {
+      "action": "bổ sung ghi chú vào báo cáo",
+      "result": "lưu ghi chú và hiển thị báo cáo sau cập nhật"
+     },
+     {
+      "action": "duyệt báo cáo",
+      "result": "cập nhật trạng thái và hiển thị báo cáo ở trạng thái \"Chính thức\""
+     },
+     {
+      "action": "xuất báo cáo ra tệp",
+      "result": "tạo tệp báo cáo và hiển thị liên kết tải về"
+     },
+     {
+      "action": "gửi báo cáo cho phòng ban",
+      "result": "gửi báo cáo và hiển thị thông báo gửi thành công"
+     },
+     {
+      "action": "xem lịch sử báo cáo theo kỳ học",
+      "result": "hiển thị danh sách báo cáo của kỳ học đã chọn"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Phân tích và báo cáo cơ bản",
+  "usecases": [
+   {
+    "stt": "306",
+    "name": "Dashboard trực quan",
+    "overview": "Dashboard trực quan hiển thị các chỉ số học tập chính giúp người dùng nắm tình hình nhanh chóng.",
+    "role": "gv",
+    "tx": [
+     {
+      "action": "xem dashboard tổng quan kết quả học tập",
+      "result": "hiển thị các chỉ số học tập chính dưới dạng biểu đồ"
+     },
+     {
+      "action": "lọc dữ liệu dashboard theo lớp",
+      "result": "hiển thị dashboard của lớp đã chọn"
+     },
+     {
+      "action": "xem chi tiết một chỉ số trên dashboard",
+      "result": "hiển thị số liệu chi tiết của chỉ số đã chọn"
+     },
+     {
+      "action": "thay đổi loại biểu đồ hiển thị",
+      "result": "hiển thị lại dữ liệu theo loại biểu đồ đã chọn"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Phân tích hành vi và mức độ tập trung (AI)",
+  "usecases": [
+   {
+    "stt": "307",
+    "name": "Phân tích tần suất tham gia",
+    "overview": "Hệ thống ghi nhận và phân tích tần suất sinh viên tham gia các hoạt động học tập trực tuyến.",
+    "role": "gv",
+    "tx": [
+     {
+      "action": "xem báo cáo tần suất tham gia của lớp",
+      "result": "hiển thị tần suất tham gia của từng sinh viên"
+     },
+     {
+      "action": "lọc báo cáo theo khoảng thời gian",
+      "result": "hiển thị tần suất tham gia trong khoảng thời gian đã chọn"
+     },
+     {
+      "action": "so sánh tần suất tham gia của một sinh viên với mức trung bình của lớp",
+      "result": "hiển thị biểu đồ so sánh"
+     },
+     {
+      "action": "xem chi tiết hoạt động của một sinh viên",
+      "result": "hiển thị danh sách hoạt động học tập trực tuyến của sinh viên đó"
+     }
+    ]
+   },
+   {
+    "stt": "308",
+    "name": "Phân tích thời gian học trung bình/ngày",
+    "overview": "Hệ thống tính thời gian trung bình sinh viên dành cho việc học mỗi ngày.",
+    "role": "gv",
+    "tx": [
+     {
+      "action": "xem biểu đồ thời gian học trung bình mỗi ngày của lớp",
+      "result": "hiển thị biểu đồ thời gian học theo ngày"
+     },
+     {
+      "action": "lọc biểu đồ theo khoảng thời gian",
+      "result": "hiển thị thời gian học trong khoảng thời gian đã chọn"
+     },
+     {
+      "action": "xem thời gian học của một sinh viên",
+      "result": "hiển thị thời gian học trung bình mỗi ngày của sinh viên đó"
+     },
+     {
+      "action": "xuất báo cáo thời gian học theo lớp",
+      "result": "tạo tệp báo cáo và hiển thị liên kết tải về"
+     }
+    ]
+   },
+   {
+    "stt": "309",
+    "name": "Phát hiện rời màn hình trong lớp online",
+    "overview": "Hệ thống phát hiện dấu hiệu sinh viên rời khỏi màn hình/chuyển tab trong lúc học online, dựa trên sự kiện tương tác LMS.",
+    "role": "gv",
+    "tx": [
+     {
+      "action": "xem danh sách sinh viên có dấu hiệu rời màn hình",
+      "result": "hiển thị danh sách sinh viên kèm số lần rời màn hình"
+     },
+     {
+      "action": "xem thời lượng rời màn hình của một sinh viên trong buổi học",
+      "result": "hiển thị các mốc thời gian và tổng thời lượng rời màn hình"
+     },
+     {
+      "action": "lọc danh sách theo buổi học",
+      "result": "hiển thị danh sách sinh viên của buổi học đã chọn"
+     },
+     {
+      "action": "đánh dấu buổi học có dấu hiệu bất thường",
+      "result": "lưu đánh dấu và hiển thị buổi học kèm nhãn \"Bất thường\""
+     }
+    ]
+   },
+   {
+    "stt": "310",
+    "name": "Đưa ra cảnh báo mất tập trung",
+    "overview": "Khi phát hiện dấu hiệu mất tập trung vượt ngưỡng, hệ thống chủ động cảnh báo.",
+    "role": "gv",
+    "tx": [
+     {
+      "action": "thiết lập ngưỡng cảnh báo mất tập trung",
+      "result": "lưu ngưỡng và hiển thị cấu hình đang áp dụng"
+     },
+     {
+      "action": "xem chi tiết chỉ số tương tác dẫn đến cảnh báo",
+      "result": "hiển thị các chỉ số vượt ngưỡng của sinh viên"
+     },
+     {
+      "action": "gửi cảnh báo đến sinh viên",
+      "result": "gửi cảnh báo và hiển thị thông báo gửi thành công"
+     },
+     {
+      "action": "xem danh sách cảnh báo đã gửi",
+      "result": "hiển thị danh sách cảnh báo kèm thời gian và người nhận"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Phân tích dự đoán hiệu suất học tập (AI)",
+  "usecases": [
+   {
+    "stt": "311",
+    "name": "Dự đoán khả năng hoàn thành môn học",
+    "overview": "Hệ thống dự đoán xác suất sinh viên hoàn thành môn học dựa trên dữ liệu lịch sử.",
+    "role": "cv",
+    "tx": [
+     {
+      "action": "xem kết quả dự đoán khả năng hoàn thành môn học",
+      "result": "hiển thị danh sách sinh viên kèm xác suất hoàn thành"
+     },
+     {
+      "action": "xem các yếu tố ảnh hưởng đến dự đoán của một sinh viên",
+      "result": "hiển thị danh sách yếu tố kèm mức độ ảnh hưởng"
+     },
+     {
+      "action": "lọc danh sách theo mức xác suất hoàn thành",
+      "result": "hiển thị danh sách sinh viên thuộc mức đã chọn"
+     },
+     {
+      "action": "xuất báo cáo dự đoán theo lớp",
+      "result": "tạo tệp báo cáo và hiển thị liên kết tải về"
+     }
+    ]
+   },
+   {
+    "stt": "312",
+    "name": "Phân tích sinh viên có nguy cơ bỏ học",
+    "overview": "Hệ thống xác định danh sách sinh viên có nguy cơ bỏ học để can thiệp sớm.",
+    "role": "cv",
+    "tx": [
+     {
+      "action": "xem danh sách sinh viên có nguy cơ bỏ học",
+      "result": "hiển thị danh sách được xếp hạng theo mức độ nguy cơ"
+     },
+     {
+      "action": "xem chi tiết dấu hiệu nguy cơ của một sinh viên",
+      "result": "hiển thị các dấu hiệu và số liệu liên quan"
+     },
+     {
+      "action": "lọc danh sách theo mức độ nguy cơ",
+      "result": "hiển thị danh sách sinh viên thuộc mức độ đã chọn"
+     },
+     {
+      "action": "xác nhận một sinh viên cần hỗ trợ",
+      "result": "cập nhật trạng thái và hiển thị sinh viên trong danh sách cần hỗ trợ"
+     },
+     {
+      "action": "lập kế hoạch tiếp cận sinh viên",
+      "result": "lưu kế hoạch và hiển thị thông báo tạo thành công"
+     }
+    ]
+   },
+   {
+    "stt": "313",
+    "name": "Gợi ý can thiệp hỗ trợ kịp thời",
+    "overview": "Với mỗi sinh viên nguy cơ, hệ thống gợi ý hình thức can thiệp phù hợp.",
+    "role": "cv",
+    "tx": [
+     {
+      "action": "xem gợi ý hình thức can thiệp cho một sinh viên",
+      "result": "hiển thị danh sách hình thức can thiệp phù hợp"
+     },
+     {
+      "action": "chọn hình thức can thiệp",
+      "result": "lưu lựa chọn và hiển thị kế hoạch can thiệp tương ứng"
+     },
+     {
+      "action": "ghi nhận kết quả can thiệp",
+      "result": "lưu kết quả và hiển thị hồ sơ can thiệp sau cập nhật"
+     },
+     {
+      "action": "xem lịch sử can thiệp của một sinh viên",
+      "result": "hiển thị danh sách các lần can thiệp kèm kết quả"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Phân tích khoảng trống kỹ năng và đề xuất học liệu (AI)",
+  "usecases": [
+   {
+    "stt": "314",
+    "name": "So sánh kết quả với chuẩn kỹ năng",
+    "overview": "Hệ thống so sánh năng lực hiện tại của sinh viên với chuẩn đầu ra kỹ năng của chương trình đào tạo.",
+    "role": "sv",
+    "tx": [
+     {
+      "action": "xem kết quả so sánh năng lực với chuẩn kỹ năng",
+      "result": "hiển thị biểu đồ so sánh năng lực hiện tại với chuẩn đầu ra"
+     },
+     {
+      "action": "xem mức độ đạt được của một kỹ năng",
+      "result": "hiển thị mức đạt được kèm các kết quả học tập liên quan"
+     },
+     {
+      "action": "lọc kết quả so sánh theo nhóm kỹ năng",
+      "result": "hiển thị kết quả của nhóm kỹ năng đã chọn"
+     },
+     {
+      "action": "xuất báo cáo so sánh kỹ năng",
+      "result": "tạo tệp báo cáo và hiển thị liên kết tải về"
+     }
+    ]
+   },
+   {
+    "stt": "315",
+    "name": "Phát hiện kỹ năng còn yếu",
+    "overview": "Hệ thống xác định cụ thể những kỹ năng sinh viên còn yếu so với chuẩn.",
+    "role": "cv",
+    "tx": [
+     {
+      "action": "xem danh sách kỹ năng còn yếu của một sinh viên",
+      "result": "hiển thị danh sách kỹ năng được xếp hạng theo mức ưu tiên"
+     },
+     {
+      "action": "xem báo cáo tổng hợp kỹ năng yếu của lớp",
+      "result": "hiển thị thống kê số sinh viên yếu theo từng kỹ năng"
+     },
+     {
+      "action": "lọc danh sách theo mức độ ưu tiên cải thiện",
+      "result": "hiển thị danh sách kỹ năng thuộc mức ưu tiên đã chọn"
+     },
+     {
+      "action": "xuất danh sách kỹ năng yếu theo lớp",
+      "result": "tạo tệp danh sách và hiển thị liên kết tải về"
+     }
+    ]
+   },
+   {
+    "stt": "316",
+    "name": "Đề xuất học liệu bù đắp kỹ năng",
+    "overview": "Với mỗi kỹ năng còn yếu, hệ thống gợi ý học liệu giúp bù đắp.",
+    "role": "sv",
+    "tx": [
+     {
+      "action": "xem học liệu được gợi ý cho một kỹ năng còn yếu",
+      "result": "hiển thị danh sách học liệu phù hợp với kỹ năng đó"
+     },
+     {
+      "action": "mở một học liệu được gợi ý",
+      "result": "hiển thị nội dung học liệu"
+     },
+     {
+      "action": "xem mức độ cải thiện kỹ năng sau khi học",
+      "result": "hiển thị biểu đồ so sánh mức kỹ năng trước và sau khi học"
+     },
+     {
+      "action": "đánh giá mức độ hữu ích của học liệu",
+      "result": "ghi nhận đánh giá và hiển thị thông báo đã tiếp nhận"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Hỗ trợ giảng viên trong giảng dạy và đánh giá",
+  "usecases": [
+   {
+    "stt": "317",
+    "name": "Sinh nội dung bài giảng, slide, ví dụ và bài tập theo đề cương môn học.",
+    "overview": "AI sinh nội dung bài giảng, slide, ví dụ và bài tập theo đề cương môn học để tiết kiệm thời gian soạn giảng.",
+    "role": "gv",
+    "tx": [
+     {
+      "action": "chọn phần đề cương cần sinh nội dung",
+      "result": "hiển thị nội dung phần đề cương đã chọn"
+     },
+     {
+      "action": "yêu cầu sinh nội dung bài giảng",
+      "result": "sinh nội dung và hiển thị bản nháp gồm bài giảng, slide, ví dụ và bài tập"
+     },
+     {
+      "action": "chỉnh sửa nội dung bài giảng",
+      "result": "lưu thay đổi và hiển thị bài giảng sau chỉnh sửa"
+     },
+     {
+      "action": "lưu bài giảng vào thư viện học liệu cá nhân",
+      "result": "lưu bài giảng và hiển thị thông báo lưu thành công"
+     },
+     {
+      "action": "xuất bản bài giảng chính thức",
+      "result": "cập nhật trạng thái và hiển thị bài giảng ở trạng thái \"Đã xuất bản\""
+     },
+     {
+      "action": "xóa bài giảng cũ",
+      "result": "xóa bài giảng và hiển thị danh sách bài giảng sau khi xóa"
+     }
+    ]
+   },
+   {
+    "stt": "318",
+    "name": "Tạo ngân hàng câu hỏi, đề kiểm tra và đáp án tự động.",
+    "overview": "AI tạo ngân hàng câu hỏi và đáp án từ nội dung môn học.",
+    "role": "gv",
+    "tx": [
+     {
+      "action": "chọn nội dung môn học cần ra câu hỏi",
+      "result": "hiển thị nội dung đã chọn và biểu mẫu thiết lập câu hỏi"
+     },
+     {
+      "action": "yêu cầu sinh câu hỏi từ nội dung đã chọn",
+      "result": "sinh nội dung và hiển thị danh sách câu hỏi kèm đáp án"
+     },
+     {
+      "action": "chỉnh sửa một câu hỏi",
+      "result": "lưu thay đổi và hiển thị câu hỏi sau chỉnh sửa"
+     },
+     {
+      "action": "xóa câu hỏi không đạt yêu cầu",
+      "result": "xóa câu hỏi và hiển thị danh sách câu hỏi sau khi xóa"
+     },
+     {
+      "action": "duyệt câu hỏi",
+      "result": "lưu câu hỏi vào ngân hàng câu hỏi chung và hiển thị thông báo duyệt thành công"
+     },
+     {
+      "action": "yêu cầu tạo đề kiểm tra từ ngân hàng câu hỏi",
+      "result": "tạo đề và hiển thị đề kiểm tra kèm đáp án"
+     }
+    ]
+   },
+   {
+    "stt": "319",
+    "name": "Gợi ý phản hồi, nhận xét sinh viên dựa trên bài làm hoặc mức độ tham gia.",
+    "overview": "AI gợi ý nhận xét bài làm/mức độ tham gia của sinh viên để giảng viên phản hồi nhanh hơn.",
+    "role": "gv",
+    "tx": [
+     {
+      "action": "xem gợi ý nhận xét cho bài làm của một sinh viên",
+      "result": "hiển thị nội dung nhận xét được gợi ý"
+     },
+     {
+      "action": "xem gợi ý nhận xét về mức độ tham gia của một sinh viên",
+      "result": "hiển thị nội dung nhận xét kèm số liệu tham gia"
+     },
+     {
+      "action": "chỉnh sửa nhận xét được gợi ý",
+      "result": "lưu thay đổi và hiển thị nhận xét sau chỉnh sửa"
+     },
+     {
+      "action": "gửi nhận xét cho sinh viên",
+      "result": "gửi nhận xét và hiển thị thông báo gửi thành công"
+     },
+     {
+      "action": "xem lịch sử nhận xét đã gửi",
+      "result": "hiển thị danh sách nhận xét theo thời gian"
+     }
+    ]
+   },
+   {
+    "stt": "320",
+    "name": "Hỗ trợ chấm điểm tự động và phát hiện đạo văn.",
+    "overview": "Hệ thống hỗ trợ chấm điểm và cảnh báo nghi vấn đạo văn trong bài nộp.",
+    "role": "gv",
+    "tx": [
+     {
+      "action": "xem điểm gợi ý của một bài nộp",
+      "result": "hiển thị điểm đề xuất theo từng tiêu chí"
+     },
+     {
+      "action": "xem cảnh báo đạo văn của một bài nộp",
+      "result": "hiển thị tỷ lệ trùng lặp và mức độ nghi vấn"
+     },
+     {
+      "action": "xem báo cáo so khớp nội dung với nguồn có sẵn",
+      "result": "hiển thị các đoạn trùng khớp kèm nguồn đối chiếu"
+     },
+     {
+      "action": "điều chỉnh điểm trước khi công bố",
+      "result": "lưu điểm mới và hiển thị kết quả sau điều chỉnh"
+     },
+     {
+      "action": "công bố điểm cho sinh viên",
+      "result": "cập nhật trạng thái và hiển thị thông báo công bố thành công"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Hỗ trợ cố vấn học tập trong quản lý lớp sinh viên",
+  "usecases": [
+   {
+    "stt": "321",
+    "name": "Theo dõi chuyên cần, điểm rèn luyện và tình hình học tập của sinh viên.",
+    "overview": "Hệ thống theo dõi chuyên cần, điểm rèn luyện và kết quả học tập của cả lớp cho cố vấn.",
+    "role": "cv",
+    "tx": [
+     {
+      "action": "xem bảng theo dõi chuyên cần của lớp",
+      "result": "hiển thị số liệu chuyên cần của từng sinh viên"
+     },
+     {
+      "action": "xem bảng điểm rèn luyện của lớp",
+      "result": "hiển thị điểm rèn luyện của từng sinh viên"
+     },
+     {
+      "action": "lọc danh sách sinh viên cần chú ý",
+      "result": "hiển thị danh sách sinh viên có chỉ số dưới ngưỡng"
+     },
+     {
+      "action": "xem chi tiết tình hình học tập của một sinh viên",
+      "result": "hiển thị kết quả học tập theo từng học phần"
+     },
+     {
+      "action": "xuất bảng theo dõi ra tệp",
+      "result": "tạo tệp dữ liệu và hiển thị liên kết tải về"
+     }
+    ]
+   },
+   {
+    "stt": "322",
+    "name": "Phân tích dữ liệu cảnh báo sớm sinh viên có nguy cơ nghỉ học, rớt môn, hoặc gặp khó khăn.",
+    "overview": "Hệ thống phân tích dữ liệu để cảnh báo sớm sinh viên có nguy cơ nghỉ học, rớt môn hoặc gặp khó khăn.",
+    "role": "cv",
+    "tx": [
+     {
+      "action": "xem danh sách sinh viên được cảnh báo sớm",
+      "result": "hiển thị danh sách sinh viên kèm loại cảnh báo"
+     },
+     {
+      "action": "xem chi tiết nguyên nhân cảnh báo của một sinh viên",
+      "result": "hiển thị các dấu hiệu và số liệu dẫn đến cảnh báo"
+     },
+     {
+      "action": "lọc danh sách theo mức độ cảnh báo",
+      "result": "hiển thị danh sách sinh viên thuộc mức độ đã chọn"
+     },
+     {
+      "action": "xuất danh sách cảnh báo theo lớp",
+      "result": "tạo tệp danh sách và hiển thị liên kết tải về"
+     }
+    ]
+   },
+   {
+    "stt": "323",
+    "name": "Gợi ý kế hoạch hỗ trợ hoặc tư vấn cá nhân hóa cho từng sinh viên.",
+    "overview": "Hệ thống gợi ý kế hoạch hỗ trợ/tư vấn phù hợp cho từng sinh viên nguy cơ.",
+    "role": "cv",
+    "tx": [
+     {
+      "action": "xem kế hoạch hỗ trợ được gợi ý cho một sinh viên",
+      "result": "hiển thị nội dung kế hoạch hỗ trợ"
+     },
+     {
+      "action": "chỉnh sửa kế hoạch hỗ trợ",
+      "result": "lưu thay đổi và hiển thị kế hoạch sau chỉnh sửa"
+     },
+     {
+      "action": "ghi nhận kết quả tư vấn",
+      "result": "lưu kết quả và hiển thị hồ sơ tư vấn sau cập nhật"
+     },
+     {
+      "action": "xem lịch sử tư vấn của một sinh viên",
+      "result": "hiển thị danh sách các lần tư vấn kèm kết quả"
+     }
+    ]
+   },
+   {
+    "stt": "324",
+    "name": "Tự động tổng hợp báo cáo định kỳ cho lớp và gửi khuyến nghị lên phòng CTSV.",
+    "overview": "Hệ thống tự động tổng hợp báo cáo lớp định kỳ gửi lên phòng Công tác sinh viên.",
+    "role": "cv",
+    "tx": [
+     {
+      "action": "xem báo cáo định kỳ của lớp",
+      "result": "hiển thị báo cáo đã tổng hợp theo mẫu"
+     },
+     {
+      "action": "bổ sung khuyến nghị vào báo cáo",
+      "result": "lưu khuyến nghị và hiển thị báo cáo sau cập nhật"
+     },
+     {
+      "action": "duyệt báo cáo",
+      "result": "cập nhật trạng thái và hiển thị báo cáo ở trạng thái \"Đã duyệt\""
+     },
+     {
+      "action": "gửi báo cáo lên phòng Công tác sinh viên",
+      "result": "gửi báo cáo và hiển thị thông báo gửi thành công"
+     },
+     {
+      "action": "xem lịch sử báo cáo đã gửi",
+      "result": "hiển thị danh sách báo cáo kèm thời gian gửi"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Trợ lý AI tương tác",
+  "usecases": [
+   {
+    "stt": "325",
+    "name": "Chatbot hỗ trợ giảng viên trong soạn giảng, tạo đề, chuẩn đầu ra.",
+    "overview": "Chatbot hỗ trợ giảng viên trong các công việc soạn giảng hàng ngày.",
+    "role": "gv",
+    "tx": [
+     {
+      "action": "đặt câu hỏi cho chatbot về soạn giảng",
+      "result": "hiển thị nội dung trả lời kèm gợi ý"
+     },
+     {
+      "action": "yêu cầu chatbot gợi ý đề kiểm tra",
+      "result": "hiển thị đề kiểm tra được gợi ý"
+     },
+     {
+      "action": "yêu cầu chatbot gợi ý chuẩn đầu ra của môn học",
+      "result": "hiển thị danh sách chuẩn đầu ra được gợi ý"
+     },
+     {
+      "action": "chỉnh sửa nội dung do chatbot gợi ý",
+      "result": "lưu thay đổi và hiển thị nội dung sau chỉnh sửa"
+     },
+     {
+      "action": "lưu kết quả vào hồ sơ giảng dạy",
+      "result": "lưu nội dung và hiển thị thông báo lưu thành công"
+     }
+    ]
+   },
+   {
+    "stt": "326",
+    "name": "Chatbot hỗ trợ cố vấn học tập trong theo dõi và xử lý tình huống lớp (nghỉ học, vi phạm...).",
+    "overview": "Chatbot gợi ý cách xử lý các tình huống lớp thường gặp (SV nghỉ học, vi phạm).",
+    "role": "cv",
+    "tx": [
+     {
+      "action": "nhập mô tả tình huống lớp cho chatbot",
+      "result": "phân tích tình huống và hiển thị hướng xử lý được gợi ý"
+     },
+     {
+      "action": "xem chi tiết quy trình xử lý được gợi ý",
+      "result": "hiển thị các bước xử lý kèm quy định liên quan"
+     },
+     {
+      "action": "ghi nhận kết quả xử lý tình huống",
+      "result": "lưu kết quả và hiển thị trạng thái \"Đã xử lý\""
+     },
+     {
+      "action": "xem lịch sử tình huống đã xử lý",
+      "result": "hiển thị danh sách tình huống kèm kết quả"
+     }
+    ]
+   },
+   {
+    "stt": "327",
+    "name": "Trợ lý ảo trả lời câu hỏi sinh viên (về quy chế, học vụ, quy trình).",
+    "overview": "Trợ lý ảo trả lời các câu hỏi thường gặp về quy chế, học vụ, quy trình.",
+    "role": "sv",
+    "tx": [
+     {
+      "action": "đặt câu hỏi về quy chế, học vụ",
+      "result": "hiển thị câu trả lời tương ứng"
+     },
+     {
+      "action": "xem quy định được trích dẫn trong câu trả lời",
+      "result": "hiển thị nội dung điều khoản và văn bản nguồn"
+     },
+     {
+      "action": "chuyển câu hỏi phức tạp sang nhân viên hỗ trợ",
+      "result": "gửi câu hỏi và hiển thị trạng thái \"Đã chuyển tiếp\""
+     },
+     {
+      "action": "xem lịch sử câu hỏi đã đặt",
+      "result": "hiển thị danh sách câu hỏi kèm câu trả lời"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Phân tích và báo cáo học tập – rèn luyện",
+  "usecases": [
+   {
+    "stt": "328",
+    "name": "Dashboard theo dõi tiến độ học tập, rèn luyện của từng lớp và sinh viên.",
+    "overview": "Dashboard theo dõi tiến độ học tập, rèn luyện của từng lớp và sinh viên.",
+    "role": "cv",
+    "tx": [
+     {
+      "action": "xem dashboard tiến độ học tập của lớp",
+      "result": "hiển thị các chỉ số tiến độ học tập dưới dạng biểu đồ"
+     },
+     {
+      "action": "xem dashboard kết quả rèn luyện của lớp",
+      "result": "hiển thị các chỉ số rèn luyện dưới dạng biểu đồ"
+     },
+     {
+      "action": "xem chi tiết tiến độ của một sinh viên",
+      "result": "hiển thị tiến độ học tập và rèn luyện của sinh viên đó"
+     },
+     {
+      "action": "lọc dashboard theo kỳ học",
+      "result": "hiển thị số liệu của kỳ học đã chọn"
+     },
+     {
+      "action": "xuất báo cáo dashboard ra tệp",
+      "result": "tạo tệp báo cáo và hiển thị liên kết tải về"
+     }
+    ]
+   },
+   {
+    "stt": "329",
+    "name": "Phân tích xu hướng điểm số, hành vi, mức độ tham gia lớp học.",
+    "overview": "Phân tích xu hướng điểm số, hành vi, mức độ tham gia lớp học.",
+    "role": "cv",
+    "tx": [
+     {
+      "action": "xem biểu đồ xu hướng điểm số của lớp",
+      "result": "hiển thị biểu đồ điểm số theo thời gian"
+     },
+     {
+      "action": "xem biểu đồ xu hướng mức độ tham gia lớp học",
+      "result": "hiển thị biểu đồ mức độ tham gia theo thời gian"
+     },
+     {
+      "action": "so sánh xu hướng giữa các lớp",
+      "result": "hiển thị biểu đồ so sánh các lớp đã chọn"
+     },
+     {
+      "action": "lọc dữ liệu xu hướng theo môn học",
+      "result": "hiển thị xu hướng của môn học đã chọn"
+     }
+    ]
+   },
+   {
+    "stt": "330",
+    "name": "Báo cáo tổng hợp cho giảng viên, cố vấn và phòng ban.",
+    "overview": "Báo cáo tổng hợp cho giảng viên, cố vấn và phòng ban.",
+    "role": "cv",
+    "tx": [
+     {
+      "action": "xem báo cáo tổng hợp theo mẫu",
+      "result": "hiển thị nội dung báo cáo tổng hợp"
+     },
+     {
+      "action": "duyệt báo cáo tổng hợp",
+      "result": "cập nhật trạng thái và hiển thị báo cáo ở trạng thái \"Đã duyệt\""
+     },
+     {
+      "action": "gửi báo cáo đến phòng ban liên quan",
+      "result": "gửi báo cáo và hiển thị thông báo gửi thành công"
+     },
+     {
+      "action": "xem lịch sử báo cáo đã gửi",
+      "result": "hiển thị danh sách báo cáo kèm đơn vị nhận"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Cá nhân hóa học liệu và lộ trình hỗ trợ sinh viên",
+  "usecases": [
+   {
+    "stt": "331",
+    "name": "Gợi ý học liệu phù hợp với năng lực từng sinh viên.",
+    "overview": "Hệ thống gợi ý học liệu phù hợp năng lực từng sinh viên.",
+    "role": "sv",
+    "tx": [
+     {
+      "action": "xem danh sách học liệu được gợi ý theo năng lực",
+      "result": "hiển thị danh sách học liệu phù hợp với năng lực hiện tại"
+     },
+     {
+      "action": "lọc học liệu theo môn học",
+      "result": "hiển thị danh sách học liệu của môn học đã chọn"
+     },
+     {
+      "action": "mở một học liệu được gợi ý",
+      "result": "hiển thị nội dung học liệu"
+     },
+     {
+      "action": "yêu cầu làm mới danh sách gợi ý",
+      "result": "phân tích lại tiến độ học tập và hiển thị danh sách gợi ý mới"
+     },
+     {
+      "action": "xem lịch sử gợi ý đã nhận",
+      "result": "hiển thị danh sách học liệu đã được gợi ý theo thời gian"
+     }
+    ]
+   },
+   {
+    "stt": "332",
+    "name": "Xây dựng lộ trình học tập và rèn luyện cá nhân hóa.",
+    "overview": "Hệ thống xây dựng lộ trình học tập và rèn luyện riêng cho từng sinh viên.",
+    "role": "cv",
+    "tx": [
+     {
+      "action": "xem lộ trình được đề xuất cho một sinh viên",
+      "result": "hiển thị lộ trình học tập và rèn luyện theo từng kỳ học"
+     },
+     {
+      "action": "điều chỉnh lộ trình của sinh viên",
+      "result": "lưu thay đổi và hiển thị lộ trình sau điều chỉnh"
+     },
+     {
+      "action": "duyệt lộ trình",
+      "result": "cập nhật trạng thái và hiển thị lộ trình ở trạng thái \"Đã duyệt\""
+     },
+     {
+      "action": "xem lịch sử lộ trình đã áp dụng",
+      "result": "hiển thị danh sách lộ trình của sinh viên theo thời gian"
+     }
+    ]
+   },
+   {
+    "stt": "333",
+    "name": "Gợi ý hoạt động, câu lạc bộ hoặc khóa bổ trợ để cải thiện kết quả học tập.",
+    "overview": "Hệ thống gợi ý hoạt động, câu lạc bộ hoặc khóa bổ trợ để cải thiện kết quả học tập.",
+    "role": "sv",
+    "tx": [
+     {
+      "action": "xem danh sách hoạt động được gợi ý",
+      "result": "hiển thị danh sách hoạt động, câu lạc bộ và khóa bổ trợ phù hợp"
+     },
+     {
+      "action": "lọc danh sách gợi ý theo sở thích",
+      "result": "hiển thị danh sách hoạt động thuộc sở thích đã chọn"
+     },
+     {
+      "action": "đăng ký một hoạt động được gợi ý",
+      "result": "ghi nhận đăng ký và hiển thị thông báo đăng ký thành công"
+     },
+     {
+      "action": "xem tác động của hoạt động đến kết quả học tập",
+      "result": "hiển thị biểu đồ kết quả học tập trước và sau khi tham gia"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Gợi ý tài liệu học tập theo chương trình đào tạo, môn học, tiến độ học tập",
+  "usecases": [
+   {
+    "stt": "355",
+    "name": "Gợi ý tài liệu theo môn học",
+    "overview": "Hệ thống gợi ý tài liệu phù hợp với môn học sinh viên đang học.",
+    "role": "sv",
+    "tx": [
+     {
+      "action": "xem danh sách tài liệu gợi ý theo môn học",
+      "result": "hiển thị danh sách tài liệu phù hợp với môn học"
+     },
+     {
+      "action": "lọc tài liệu gợi ý theo chủ đề",
+      "result": "hiển thị danh sách tài liệu thuộc chủ đề đã chọn"
+     },
+     {
+      "action": "mở một tài liệu được gợi ý",
+      "result": "hiển thị nội dung tài liệu"
+     },
+     {
+      "action": "đánh giá mức độ hữu ích của gợi ý",
+      "result": "ghi nhận đánh giá và hiển thị thông báo đã tiếp nhận"
+     }
+    ]
+   },
+   {
+    "stt": "356",
+    "name": "Gợi ý tài liệu theo tiến độ học",
+    "overview": "Hệ thống điều chỉnh tài liệu gợi ý theo tiến độ học hiện tại của sinh viên.",
+    "role": "sv",
+    "tx": [
+     {
+      "action": "xem tài liệu gợi ý cho giai đoạn học hiện tại",
+      "result": "hiển thị danh sách tài liệu của giai đoạn hiện tại"
+     },
+     {
+      "action": "xem lộ trình tài liệu của môn học",
+      "result": "hiển thị danh sách tài liệu theo từng giai đoạn học"
+     },
+     {
+      "action": "lọc tài liệu theo giai đoạn học",
+      "result": "hiển thị danh sách tài liệu của giai đoạn đã chọn"
+     },
+     {
+      "action": "xác nhận hoàn thành một giai đoạn học",
+      "result": "cập nhật tiến độ và hiển thị tài liệu gợi ý cho giai đoạn tiếp theo"
+     }
+    ]
+   },
+   {
+    "stt": "357",
+    "name": "Cá nhân hóa gợi ý tài liệu",
+    "overview": "Hệ thống điều chỉnh gợi ý theo sở thích đọc riêng của từng sinh viên.",
+    "role": "sv",
+    "tx": [
+     {
+      "action": "xem danh sách gợi ý tài liệu cá nhân hóa",
+      "result": "hiển thị danh sách tài liệu theo sở thích đọc của sinh viên"
+     },
+     {
+      "action": "xem lịch sử đọc dùng để cá nhân hóa",
+      "result": "hiển thị danh sách tài liệu đã đọc"
+     },
+     {
+      "action": "chỉnh sửa hồ sơ sở thích đọc",
+      "result": "lưu thay đổi và hiển thị hồ sơ sau chỉnh sửa"
+     },
+     {
+      "action": "đánh giá mức độ phù hợp của gợi ý",
+      "result": "ghi nhận đánh giá và hiển thị thông báo đã tiếp nhận"
+     }
+    ]
+   },
+   {
+    "stt": "358",
+    "name": "Cập nhật và điều chỉnh mô hình gợi ý",
+    "overview": "Hệ thống định kỳ cập nhật mô hình gợi ý khi có dữ liệu/tài liệu mới.",
+    "role": "qt",
+    "tx": [
+     {
+      "action": "xem báo cáo hiệu quả gợi ý",
+      "result": "hiển thị các chỉ số hiệu quả của mô hình gợi ý"
+     },
+     {
+      "action": "xem dữ liệu tương tác mới thu thập",
+      "result": "hiển thị thống kê dữ liệu tương tác theo thời gian"
+     },
+     {
+      "action": "điều chỉnh tham số mô hình gợi ý",
+      "result": "lưu tham số và hiển thị cấu hình mô hình sau điều chỉnh"
+     },
+     {
+      "action": "yêu cầu huấn luyện lại mô hình gợi ý",
+      "result": "thực hiện huấn luyện và hiển thị kết quả so với phiên bản trước"
+     },
+     {
+      "action": "xuất báo cáo hiệu quả theo kỳ",
+      "result": "tạo tệp báo cáo và hiển thị liên kết tải về"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Đề xuất tài liệu mở, tài nguyên số, video, MOOC liên quan đến môn học",
+  "usecases": [
+   {
+    "stt": "361",
+    "name": "Đánh giá mức độ phù hợp tài nguyên",
+    "overview": "Hệ thống đánh giá tài nguyên mở có phù hợp với môn học hay không trước khi đề xuất.",
+    "role": "tt",
+    "tx": [
+     {
+      "action": "xem danh sách tài nguyên mở đã thu thập",
+      "result": "hiển thị danh sách tài nguyên chờ đánh giá"
+     },
+     {
+      "action": "xem điểm đánh giá mức độ phù hợp của một tài nguyên",
+      "result": "hiển thị điểm phù hợp kèm căn cứ đánh giá"
+     },
+     {
+      "action": "duyệt tài nguyên đạt tiêu chuẩn",
+      "result": "đưa tài nguyên vào kho gợi ý và hiển thị thông báo duyệt thành công"
+     },
+     {
+      "action": "loại bỏ tài nguyên không đạt tiêu chuẩn",
+      "result": "cập nhật trạng thái và hiển thị danh sách tài nguyên sau khi loại bỏ"
+     }
+    ]
+   },
+   {
+    "stt": "362",
+    "name": "Gợi ý tài nguyên đa phương tiện",
+    "overview": "Hệ thống gợi ý thêm video, bài giảng mở liên quan môn học.",
+    "role": "sv",
+    "tx": [
+     {
+      "action": "xem danh sách tài nguyên đa phương tiện được gợi ý",
+      "result": "hiển thị danh sách video và bài giảng mở phù hợp"
+     },
+     {
+      "action": "lọc tài nguyên theo định dạng",
+      "result": "hiển thị danh sách tài nguyên thuộc định dạng đã chọn"
+     },
+     {
+      "action": "mở một tài nguyên được gợi ý",
+      "result": "hiển thị nội dung tài nguyên"
+     },
+     {
+      "action": "đánh giá tài nguyên được gợi ý",
+      "result": "ghi nhận đánh giá và hiển thị thông báo đã tiếp nhận"
+     }
+    ]
+   },
+   {
+    "stt": "363",
+    "name": "Gợi ý khóa học trực tuyến liên quan",
+    "overview": "Hệ thống gợi ý khóa MOOC liên quan để sinh viên học mở rộng.",
+    "role": "sv",
+    "tx": [
+     {
+      "action": "xem danh sách khóa học trực tuyến được gợi ý",
+      "result": "hiển thị danh sách khóa học xếp hạng theo độ phù hợp"
+     },
+     {
+      "action": "lọc danh sách khóa học theo chủ đề",
+      "result": "hiển thị danh sách khóa học thuộc chủ đề đã chọn"
+     },
+     {
+      "action": "mở liên kết đăng ký của một khóa học",
+      "result": "hiển thị trang đăng ký của khóa học"
+     },
+     {
+      "action": "đánh giá khóa học được gợi ý",
+      "result": "ghi nhận đánh giá và hiển thị thông báo đã tiếp nhận"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Gợi ý tự động theo hành vi đọc và lịch sử mượn tài liệu của người dùng",
+  "usecases": [
+   {
+    "stt": "367",
+    "name": "Xây dựng hồ sơ hành vi",
+    "overview": "Hệ thống xây dựng hồ sơ hành vi đọc/mượn của từng người dùng.",
+    "role": "sv",
+    "tx": [
+     {
+      "action": "xem hồ sơ hành vi đọc của bản thân",
+      "result": "hiển thị các chủ đề và thói quen đọc đã tổng hợp"
+     },
+     {
+      "action": "xem lịch sử đọc tài liệu",
+      "result": "hiển thị danh sách tài liệu đã đọc"
+     },
+     {
+      "action": "xem lịch sử mượn tài liệu",
+      "result": "hiển thị danh sách tài liệu đã mượn kèm thời gian mượn"
+     },
+     {
+      "action": "chỉnh sửa chủ đề quan tâm",
+      "result": "lưu thay đổi và hiển thị hồ sơ sau chỉnh sửa"
+     }
+    ]
+   },
+   {
+    "stt": "368",
+    "name": "Gợi ý dựa trên hành vi",
+    "overview": "Hệ thống gợi ý tài liệu tiếp theo dựa trên hồ sơ hành vi đã xây dựng.",
+    "role": "sv",
+    "tx": [
+     {
+      "action": "xem danh sách tài liệu gợi ý theo hồ sơ hành vi",
+      "result": "hiển thị danh sách tài liệu phù hợp với hồ sơ hành vi"
+     },
+     {
+      "action": "lọc gợi ý theo chủ đề quan tâm",
+      "result": "hiển thị danh sách tài liệu thuộc chủ đề đã chọn"
+     },
+     {
+      "action": "mở một tài liệu được gợi ý",
+      "result": "hiển thị nội dung tài liệu"
+     },
+     {
+      "action": "đăng ký mượn một tài liệu được gợi ý",
+      "result": "ghi nhận yêu cầu mượn và hiển thị thông báo đăng ký thành công"
+     },
+     {
+      "action": "đánh giá độ phù hợp của gợi ý",
+      "result": "ghi nhận đánh giá và hiển thị thông báo đã tiếp nhận"
+     }
+    ]
+   },
+   {
+    "stt": "369",
+    "name": "Gợi ý theo xu hướng sử dụng",
+    "overview": "Hệ thống gợi ý thêm dựa trên xu hướng đọc chung của cộng đồng người dùng tương tự.",
+    "role": "sv",
+    "tx": [
+     {
+      "action": "xem danh sách tài liệu đang thịnh hành",
+      "result": "hiển thị danh sách tài liệu xếp theo mức độ quan tâm"
+     },
+     {
+      "action": "lọc tài liệu thịnh hành theo lĩnh vực",
+      "result": "hiển thị danh sách tài liệu thuộc lĩnh vực đã chọn"
+     },
+     {
+      "action": "mở một tài liệu thịnh hành",
+      "result": "hiển thị nội dung tài liệu"
+     },
+     {
+      "action": "gửi phản hồi về gợi ý xu hướng",
+      "result": "ghi nhận phản hồi và hiển thị thông báo đã tiếp nhận"
+     }
+    ]
+   },
+   {
+    "stt": "370",
+    "name": "Tối ưu hóa kết quả gợi ý",
+    "overview": "Hệ thống dần tối ưu kết quả gợi ý dựa trên phản hồi thực tế của người dùng.",
+    "role": "qt",
+    "tx": [
+     {
+      "action": "xem báo cáo độ chính xác gợi ý theo thời gian",
+      "result": "hiển thị biểu đồ độ chính xác qua từng giai đoạn"
+     },
+     {
+      "action": "xem thống kê phản hồi của người dùng trên từng gợi ý",
+      "result": "hiển thị số lượt mở, bỏ qua và mượn của từng gợi ý"
+     },
+     {
+      "action": "điều chỉnh trọng số mô hình gợi ý",
+      "result": "lưu trọng số và hiển thị cấu hình sau điều chỉnh"
+     },
+     {
+      "action": "xuất báo cáo hiệu quả gợi ý",
+      "result": "tạo tệp báo cáo và hiển thị liên kết tải về"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Tìm kiếm ngữ nghĩa đa ngôn ngữ (semantic search) trong toàn bộ kho tài liệu",
+  "usecases": [
+   {
+    "stt": "371",
+    "name": "Xử lý và phân tích truy vấn tìm kiếm",
+    "overview": "Hệ thống tiếp nhận và phân tích câu truy vấn để hiểu ý định tìm kiếm của người dùng.",
+    "role": "sv",
+    "tx": [
+     {
+      "action": "nhập truy vấn vào ô tìm kiếm",
+      "result": "phân tích truy vấn và hiển thị kết quả tìm kiếm"
+     },
+     {
+      "action": "xem ý định tìm kiếm đã được phân tích",
+      "result": "hiển thị chủ đề và từ khóa chính nhận diện được"
+     },
+     {
+      "action": "chỉnh sửa truy vấn chưa đúng ý",
+      "result": "phân tích lại truy vấn và hiển thị kết quả mới"
+     },
+     {
+      "action": "xem lịch sử truy vấn",
+      "result": "hiển thị danh sách truy vấn đã thực hiện"
+     }
+    ]
+   },
+   {
+    "stt": "372",
+    "name": "Tìm kiếm theo ngữ nghĩa",
+    "overview": "Hệ thống tìm tài liệu theo ý nghĩa câu hỏi thay vì chỉ khớp từ khóa.",
+    "role": "sv",
+    "tx": [
+     {
+      "action": "tìm kiếm tài liệu bằng câu hỏi tự nhiên",
+      "result": "hiển thị danh sách tài liệu có nội dung liên quan về ngữ nghĩa"
+     },
+     {
+      "action": "xem đoạn nội dung khớp ngữ nghĩa của một kết quả",
+      "result": "hiển thị đoạn trích liên quan trong tài liệu"
+     },
+     {
+      "action": "lọc kết quả theo loại tài liệu",
+      "result": "hiển thị danh sách kết quả thuộc loại tài liệu đã chọn"
+     },
+     {
+      "action": "xem chi tiết một tài liệu trong kết quả",
+      "result": "hiển thị thông tin chi tiết của tài liệu"
+     }
+    ]
+   },
+   {
+    "stt": "373",
+    "name": "Tìm kiếm đa ngôn ngữ",
+    "overview": "Hệ thống cho phép tìm bằng tiếng Việt và ra kết quả tài liệu tiếng Anh (hoặc ngược lại).",
+    "role": "sv",
+    "tx": [
+     {
+      "action": "tìm kiếm tài liệu bằng tiếng Việt",
+      "result": "hiển thị danh sách tài liệu tiếng Việt và tiếng nước ngoài kèm ngôn ngữ gốc"
+     },
+     {
+      "action": "tìm kiếm tài liệu bằng tiếng Anh",
+      "result": "hiển thị danh sách tài liệu liên quan ở nhiều ngôn ngữ"
+     },
+     {
+      "action": "chuyển đổi ngôn ngữ hiển thị kết quả",
+      "result": "hiển thị tiêu đề và tóm tắt theo ngôn ngữ đã chọn"
+     },
+     {
+      "action": "lọc kết quả theo ngôn ngữ tài liệu",
+      "result": "hiển thị danh sách tài liệu thuộc ngôn ngữ đã chọn"
+     }
+    ]
+   },
+   {
+    "stt": "374",
+    "name": "Xếp hạng kết quả tìm kiếm",
+    "overview": "Hệ thống xếp hạng kết quả theo độ liên quan để kết quả phù hợp nhất hiện lên đầu.",
+    "role": "sv",
+    "tx": [
+     {
+      "action": "xem kết quả tìm kiếm theo thứ tự liên quan",
+      "result": "hiển thị danh sách kết quả xếp hạng theo độ liên quan"
+     },
+     {
+      "action": "xem điểm liên quan của một kết quả",
+      "result": "hiển thị điểm liên quan kèm căn cứ xếp hạng"
+     },
+     {
+      "action": "sắp xếp kết quả theo ngày xuất bản",
+      "result": "hiển thị danh sách kết quả theo thứ tự ngày xuất bản"
+     },
+     {
+      "action": "lọc kết quả theo khoảng điểm liên quan",
+      "result": "hiển thị danh sách kết quả thuộc khoảng điểm đã chọn"
+     }
+    ]
+   },
+   {
+    "stt": "375",
+    "name": "Gợi ý từ khóa tìm kiếm",
+    "overview": "Hệ thống gợi ý từ khóa liên quan để người dùng tìm kiếm hiệu quả hơn.",
+    "role": "sv",
+    "tx": [
+     {
+      "action": "nhập từ khóa vào ô tìm kiếm",
+      "result": "hiển thị danh sách từ khóa gợi ý liên quan"
+     },
+     {
+      "action": "chọn một từ khóa gợi ý",
+      "result": "hiển thị kết quả tìm kiếm theo từ khóa đã chọn"
+     },
+     {
+      "action": "xem lịch sử từ khóa đã dùng",
+      "result": "hiển thị danh sách từ khóa đã tìm kiếm"
+     },
+     {
+      "action": "xóa một từ khóa gợi ý không liên quan",
+      "result": "hiển thị danh sách gợi ý sau khi xóa"
+     }
+    ]
+   },
+   {
+    "stt": "376",
+    "name": "Tìm kiếm theo ngữ cảnh học tập",
+    "overview": "Hệ thống ưu tiên kết quả phù hợp với môn học/ngữ cảnh hiện tại của người dùng.",
+    "role": "sv",
+    "tx": [
+     {
+      "action": "tìm kiếm tài liệu trong ngữ cảnh môn học hiện tại",
+      "result": "hiển thị kết quả ưu tiên theo môn học đang học"
+     },
+     {
+      "action": "xem thêm kết quả ngoài ngữ cảnh môn học",
+      "result": "hiển thị danh sách kết quả mở rộng"
+     },
+     {
+      "action": "chuyển ngữ cảnh tìm kiếm sang môn học khác",
+      "result": "hiển thị kết quả ưu tiên theo môn học đã chọn"
+     },
+     {
+      "action": "lọc kết quả theo chương học",
+      "result": "hiển thị danh sách kết quả thuộc chương học đã chọn"
+     }
+    ]
+   },
+   {
+    "stt": "377",
+    "name": "Tối ưu hóa hiệu năng tìm kiếm",
+    "overview": "Hệ thống được tối ưu để trả kết quả nhanh ngay cả khi kho tài liệu lớn.",
+    "role": "qt",
+    "tx": [
+     {
+      "action": "xem báo cáo thời gian phản hồi tìm kiếm",
+      "result": "hiển thị biểu đồ thời gian phản hồi theo thời gian"
+     },
+     {
+      "action": "xem báo cáo tải truy vấn đồng thời",
+      "result": "hiển thị số lượng truy vấn đồng thời theo khung giờ"
+     },
+     {
+      "action": "yêu cầu đánh chỉ mục lại dữ liệu",
+      "result": "thực hiện đánh chỉ mục và hiển thị trạng thái hoàn thành"
+     },
+     {
+      "action": "thiết lập cấu hình cân bằng tải",
+      "result": "lưu cấu hình và hiển thị cấu hình đang áp dụng"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Hỗ trợ hỏi – đáp tự động bằng AI về nội dung học tập hoặc tài nguyên thư viện",
+  "usecases": [
+   {
+    "stt": "378",
+    "name": "Tiếp nhận câu hỏi người dùng",
+    "overview": "Hệ thống tiếp nhận câu hỏi bằng ngôn ngữ tự nhiên từ người dùng.",
+    "role": "sv",
+    "tx": [
+     {
+      "action": "gửi câu hỏi qua khung hỏi đáp",
+      "result": "tiếp nhận câu hỏi và hiển thị xác nhận đã tiếp nhận"
+     },
+     {
+      "action": "chỉnh sửa câu hỏi đã gửi",
+      "result": "cập nhật nội dung và hiển thị câu hỏi sau chỉnh sửa"
+     },
+     {
+      "action": "xóa một câu hỏi đã gửi",
+      "result": "xóa câu hỏi và hiển thị danh sách câu hỏi sau khi xóa"
+     },
+     {
+      "action": "xem lịch sử câu hỏi đã gửi",
+      "result": "hiển thị danh sách câu hỏi kèm trạng thái trả lời"
+     }
+    ]
+   },
+   {
+    "stt": "379",
+    "name": "Phân tích ý định câu hỏi",
+    "overview": "Hệ thống xác định người dùng đang hỏi về điều gì để truy xuất đúng thông tin.",
+    "role": "sv",
+    "tx": [
+     {
+      "action": "xem chủ đề câu hỏi đã được xác định",
+      "result": "hiển thị chủ đề và loại câu hỏi nhận diện được"
+     },
+     {
+      "action": "xem phạm vi kiến thức dùng để trả lời",
+      "result": "hiển thị danh sách nguồn kiến thức sẽ truy xuất"
+     },
+     {
+      "action": "chọn lại chủ đề khi ý định bị xác định sai",
+      "result": "cập nhật ý định và hiển thị câu trả lời theo chủ đề mới"
+     },
+     {
+      "action": "chỉnh sửa nội dung câu hỏi",
+      "result": "phân tích lại câu hỏi và hiển thị ý định mới được xác định"
+     }
+    ]
+   },
+   {
+    "stt": "380",
+    "name": "Truy xuất tri thức liên quan",
+    "overview": "Hệ thống tìm thông tin/tri thức liên quan trong kho tài liệu để chuẩn bị trả lời.",
+    "role": "sv",
+    "tx": [
+     {
+      "action": "xem các đoạn nội dung liên quan đến câu hỏi",
+      "result": "hiển thị danh sách đoạn nội dung được truy xuất"
+     },
+     {
+      "action": "xem nguồn tài liệu của một đoạn nội dung",
+      "result": "hiển thị thông tin tài liệu nguồn"
+     },
+     {
+      "action": "lọc nội dung truy xuất theo mức độ liên quan",
+      "result": "hiển thị danh sách đoạn nội dung thuộc mức đã chọn"
+     },
+     {
+      "action": "yêu cầu tổng hợp thông tin từ các nguồn đã chọn",
+      "result": "tổng hợp nội dung và hiển thị bản tóm tắt kèm nguồn"
+     }
+    ]
+   },
+   {
+    "stt": "381",
+    "name": "Sinh câu trả lời tự động",
+    "overview": "Hệ thống sinh câu trả lời dựa trên tri thức đã truy xuất, kèm trích dẫn nguồn.",
+    "role": "sv",
+    "tx": [
+     {
+      "action": "yêu cầu trả lời một câu hỏi",
+      "result": "sinh nội dung và hiển thị câu trả lời"
+     },
+     {
+      "action": "xem trích dẫn nguồn của câu trả lời",
+      "result": "hiển thị danh sách tài liệu được trích dẫn"
+     },
+     {
+      "action": "mở tài liệu gốc từ trích dẫn",
+      "result": "hiển thị tài liệu tại vị trí được trích dẫn"
+     },
+     {
+      "action": "yêu cầu sinh lại câu trả lời",
+      "result": "hiển thị câu trả lời mới"
+     }
+    ]
+   },
+   {
+    "stt": "382",
+    "name": "Đánh giá chất lượng câu trả lời",
+    "overview": "Người dùng đánh giá câu trả lời để hệ thống biết mức độ chính xác/hữu ích.",
+    "role": "sv",
+    "tx": [
+     {
+      "action": "đánh giá mức độ hữu ích của câu trả lời",
+      "result": "ghi nhận đánh giá và hiển thị thông báo đã tiếp nhận"
+     },
+     {
+      "action": "nhập lý do đánh giá",
+      "result": "lưu lý do và hiển thị đánh giá sau cập nhật"
+     },
+     {
+      "action": "chỉnh sửa đánh giá đã gửi",
+      "result": "lưu thay đổi và hiển thị đánh giá sau chỉnh sửa"
+     },
+     {
+      "action": "xem lịch sử đánh giá đã gửi",
+      "result": "hiển thị danh sách đánh giá theo thời gian"
+     }
+    ]
+   },
+   {
+    "stt": "383",
+    "name": "Học và cải thiện mô hình hỏi đáp",
+    "overview": "Hệ thống dùng dữ liệu đánh giá để cải thiện chất lượng trả lời theo thời gian.",
+    "role": "qt",
+    "tx": [
+     {
+      "action": "xem tổng hợp đánh giá đã thu thập",
+      "result": "hiển thị thống kê đánh giá theo mức độ hữu ích"
+     },
+     {
+      "action": "xem danh sách câu hỏi thường bị trả lời sai",
+      "result": "hiển thị danh sách câu hỏi kèm số lượt đánh giá chưa đạt"
+     },
+     {
+      "action": "điều chỉnh nguồn tri thức của một câu hỏi",
+      "result": "lưu thay đổi và hiển thị nguồn tri thức sau điều chỉnh"
+     },
+     {
+      "action": "chạy thử câu trả lời sau điều chỉnh",
+      "result": "sinh câu trả lời và hiển thị kết quả so với câu trả lời cũ"
+     },
+     {
+      "action": "kích hoạt cấu hình hỏi đáp mới",
+      "result": "áp dụng cấu hình và hiển thị trạng thái \"Đang áp dụng\""
+     }
+    ]
+   },
+   {
+    "stt": "384",
+    "name": "Quản lý tri thức phục vụ hỏi đáp",
+    "overview": "Quản trị cập nhật và tổ chức lại kho tri thức để chatbot trả lời đúng và đầy đủ hơn.",
+    "role": "qt",
+    "tx": [
+     {
+      "action": "xem danh sách kho tri thức",
+      "result": "hiển thị danh sách tài liệu trong kho tri thức"
+     },
+     {
+      "action": "thêm tài liệu mới vào kho tri thức",
+      "result": "xử lý tài liệu và hiển thị thông báo thêm thành công"
+     },
+     {
+      "action": "gắn nhãn phân loại cho một tài liệu tri thức",
+      "result": "lưu nhãn và hiển thị tài liệu kèm nhãn"
+     },
+     {
+      "action": "xóa tài liệu đã lỗi thời khỏi kho tri thức",
+      "result": "xóa tài liệu và hiển thị kho tri thức sau khi xóa"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Phân tích xu hướng sử dụng tài nguyên, hành vi người đọc",
+  "usecases": [
+   {
+    "stt": "385",
+    "name": "Thu thập dữ liệu sử dụng",
+    "overview": "Hệ thống thu thập dữ liệu sử dụng tài nguyên thư viện làm đầu vào cho phân tích.",
+    "role": "qt",
+    "tx": [
+     {
+      "action": "xem dữ liệu lượt xem tài liệu",
+      "result": "hiển thị số lượt xem của từng tài liệu"
+     },
+     {
+      "action": "xem dữ liệu lượt mượn tài liệu",
+      "result": "hiển thị số lượt mượn của từng tài liệu"
+     },
+     {
+      "action": "kiểm tra chất lượng dữ liệu thu thập",
+      "result": "hiển thị danh sách dữ liệu thiếu hoặc không hợp lệ"
+     },
+     {
+      "action": "lọc dữ liệu theo khoảng thời gian",
+      "result": "hiển thị dữ liệu sử dụng trong khoảng thời gian đã chọn"
+     },
+     {
+      "action": "xuất dữ liệu sử dụng ra tệp",
+      "result": "tạo tệp dữ liệu và hiển thị liên kết tải về"
+     }
+    ]
+   },
+   {
+    "stt": "386",
+    "name": "Phân tích hành vi người dùng",
+    "overview": "Hệ thống phân tích cách người dùng tương tác với tài nguyên thư viện.",
+    "role": "qt",
+    "tx": [
+     {
+      "action": "xem báo cáo hành vi tổng hợp của người dùng",
+      "result": "hiển thị các chỉ số hành vi sử dụng tài nguyên"
+     },
+     {
+      "action": "xem các mẫu hành vi đọc phổ biến",
+      "result": "hiển thị danh sách mẫu hành vi kèm tỷ lệ người dùng"
+     },
+     {
+      "action": "xem danh sách hành vi bất thường",
+      "result": "hiển thị danh sách hành vi bất thường kèm thời điểm phát sinh"
+     },
+     {
+      "action": "lọc báo cáo theo nhóm người dùng",
+      "result": "hiển thị báo cáo của nhóm người dùng đã chọn"
+     }
+    ]
+   },
+   {
+    "stt": "387",
+    "name": "Phân tích xu hướng sử dụng tài nguyên",
+    "overview": "Hệ thống phân tích tài nguyên nào đang được quan tâm nhiều theo thời gian.",
+    "role": "qt",
+    "tx": [
+     {
+      "action": "xem báo cáo xu hướng sử dụng tài nguyên",
+      "result": "hiển thị biểu đồ mức độ sử dụng theo thời gian"
+     },
+     {
+      "action": "xem danh sách tài nguyên có mức quan tâm thay đổi",
+      "result": "hiển thị danh sách tài nguyên kèm tỷ lệ tăng, giảm"
+     },
+     {
+      "action": "so sánh xu hướng giữa các kỳ",
+      "result": "hiển thị biểu đồ so sánh các kỳ đã chọn"
+     },
+     {
+      "action": "lọc xu hướng theo loại tài nguyên",
+      "result": "hiển thị xu hướng của loại tài nguyên đã chọn"
+     }
+    ]
+   },
+   {
+    "stt": "388",
+    "name": "Phân nhóm người dùng",
+    "overview": "Hệ thống phân nhóm người dùng theo thói quen đọc để phục vụ hoạch định.",
+    "role": "qt",
+    "tx": [
+     {
+      "action": "xem danh sách nhóm người dùng",
+      "result": "hiển thị danh sách nhóm được phân theo thói quen đọc"
+     },
+     {
+      "action": "xem đặc điểm của một nhóm",
+      "result": "hiển thị mô tả và các chỉ số đặc trưng của nhóm"
+     },
+     {
+      "action": "xem danh sách thành viên của một nhóm",
+      "result": "hiển thị danh sách người dùng thuộc nhóm"
+     },
+     {
+      "action": "chỉnh sửa tên nhóm",
+      "result": "lưu thay đổi và hiển thị tên nhóm sau chỉnh sửa"
+     },
+     {
+      "action": "chỉnh sửa mô tả nhóm",
+      "result": "lưu thay đổi và hiển thị mô tả sau chỉnh sửa"
+     }
+    ]
+   },
+   {
+    "stt": "389",
+    "name": "Trực quan hóa dữ liệu phân tích",
+    "overview": "Hệ thống hiển thị kết quả phân tích dưới dạng biểu đồ dễ hiểu.",
+    "role": "qt",
+    "tx": [
+     {
+      "action": "xem dashboard xu hướng sử dụng",
+      "result": "hiển thị các chỉ số sử dụng dưới dạng biểu đồ"
+     },
+     {
+      "action": "lọc biểu đồ theo khoảng thời gian",
+      "result": "hiển thị biểu đồ trong khoảng thời gian đã chọn"
+     },
+     {
+      "action": "thay đổi loại biểu đồ hiển thị",
+      "result": "hiển thị lại dữ liệu theo loại biểu đồ đã chọn"
+     },
+     {
+      "action": "xuất báo cáo trực quan",
+      "result": "tạo tệp báo cáo và hiển thị liên kết tải về"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Đánh giá mức độ liên quan của tài liệu với các môn học trong chương trình",
+  "usecases": [
+   {
+    "stt": "390",
+    "name": "Phân tích nội dung tài liệu",
+    "overview": "Hệ thống phân tích nội dung tài liệu để chuẩn bị đánh giá độ phù hợp.",
+    "role": "tt",
+    "tx": [
+     {
+      "action": "xem nội dung chính được trích xuất của một tài liệu",
+      "result": "hiển thị bản tóm tắt và từ khóa của tài liệu"
+     },
+     {
+      "action": "xem chủ đề đã xác định cho một tài liệu",
+      "result": "hiển thị chủ đề và lĩnh vực của tài liệu"
+     },
+     {
+      "action": "chỉnh sửa phân loại chủ đề chưa đúng",
+      "result": "lưu thay đổi và hiển thị chủ đề sau chỉnh sửa"
+     },
+     {
+      "action": "xác nhận kết quả phân tích của một tài liệu",
+      "result": "cập nhật trạng thái và hiển thị tài liệu ở trạng thái \"Đã xác nhận\""
+     }
+    ]
+   },
+   {
+    "stt": "391",
+    "name": "Đánh giá mức độ phù hợp với môn học",
+    "overview": "Hệ thống chấm điểm mức độ phù hợp giữa tài liệu và từng môn học trong chương trình.",
+    "role": "tt",
+    "tx": [
+     {
+      "action": "xem điểm phù hợp giữa một tài liệu và các môn học",
+      "result": "hiển thị điểm phù hợp theo từng môn học"
+     },
+     {
+      "action": "lọc kết quả đánh giá theo môn học",
+      "result": "hiển thị danh sách tài liệu của môn học đã chọn"
+     },
+     {
+      "action": "xác nhận kết quả đánh giá",
+      "result": "cập nhật trạng thái và hiển thị kết quả ở trạng thái \"Đã xác nhận\""
+     },
+     {
+      "action": "xuất kết quả đánh giá",
+      "result": "tạo tệp kết quả và hiển thị liên kết tải về"
+     }
+    ]
+   },
+   {
+    "stt": "392",
+    "name": "Xếp hạng mức độ liên quan",
+    "overview": "Hệ thống xếp hạng các tài liệu theo mức độ liên quan với mỗi môn học.",
+    "role": "tt",
+    "tx": [
+     {
+      "action": "xem danh sách tài liệu xếp hạng theo môn học",
+      "result": "hiển thị danh sách tài liệu theo thứ tự liên quan"
+     },
+     {
+      "action": "xem danh sách tài liệu ưu tiên",
+      "result": "hiển thị danh sách tài liệu được đánh dấu ưu tiên"
+     },
+     {
+      "action": "lọc bảng xếp hạng theo chương trình đào tạo",
+      "result": "hiển thị bảng xếp hạng của chương trình đã chọn"
+     },
+     {
+      "action": "xuất danh sách xếp hạng",
+      "result": "tạo tệp danh sách và hiển thị liên kết tải về"
+     }
+    ]
+   },
+   {
+    "stt": "393",
+    "name": "Cập nhật mô hình đánh giá",
+    "overview": "Hệ thống cập nhật lại mô hình đánh giá khi chương trình đào tạo thay đổi.",
+    "role": "qt",
+    "tx": [
+     {
+      "action": "xem danh sách thay đổi của chương trình đào tạo",
+      "result": "hiển thị danh sách đề cương và môn học có thay đổi"
+     },
+     {
+      "action": "yêu cầu đánh giá lại tài liệu theo chương trình mới",
+      "result": "thực hiện đánh giá lại và hiển thị kết quả mới"
+     },
+     {
+      "action": "duyệt kết quả đánh giá lại",
+      "result": "cập nhật bảng xếp hạng và hiển thị thông báo duyệt thành công"
+     },
+     {
+      "action": "xem bảng xếp hạng sau cập nhật",
+      "result": "hiển thị bảng xếp hạng tài liệu mới theo môn học"
+     },
+     {
+      "action": "xuất báo cáo so sánh trước và sau cập nhật",
+      "result": "tạo tệp báo cáo và hiển thị liên kết tải về"
+     }
+    ]
+   },
+   {
+    "stt": "394",
+    "name": "Báo cáo mức độ phù hợp học liệu",
+    "overview": "Hệ thống xuất báo cáo tổng hợp mức độ phù hợp học liệu theo từng môn/chương trình.",
+    "role": "tt",
+    "tx": [
+     {
+      "action": "xem báo cáo tổng hợp mức độ phù hợp học liệu",
+      "result": "hiển thị số liệu tổng hợp theo từng môn học"
+     },
+     {
+      "action": "lọc báo cáo theo chương trình đào tạo",
+      "result": "hiển thị báo cáo của chương trình đã chọn"
+     },
+     {
+      "action": "xuất báo cáo ra tệp",
+      "result": "tạo tệp báo cáo và hiển thị liên kết tải về"
+     },
+     {
+      "action": "gửi báo cáo cho khoa phụ trách",
+      "result": "gửi báo cáo và hiển thị thông báo gửi thành công"
+     },
+     {
+      "action": "xem lịch sử báo cáo theo kỳ",
+      "result": "hiển thị danh sách báo cáo của các kỳ"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Báo cáo thống kê thông minh phục vụ quản trị và hoạch định phát triển nguồn học liệu",
+  "usecases": [
+   {
+    "stt": "395",
+    "name": "Xây dựng chỉ số thống kê",
+    "overview": "Hệ thống xây dựng bộ chỉ số thống kê sử dụng thư viện làm nền tảng báo cáo.",
+    "role": "qt",
+    "tx": [
+     {
+      "action": "xem tổng quan các chỉ số thống kê",
+      "result": "hiển thị danh sách chỉ số kèm giá trị hiện tại"
+     },
+     {
+      "action": "thêm chỉ số cần theo dõi",
+      "result": "lưu chỉ số và hiển thị thông báo thêm thành công"
+     },
+     {
+      "action": "chỉnh sửa một chỉ số",
+      "result": "lưu thay đổi và hiển thị chỉ số sau chỉnh sửa"
+     },
+     {
+      "action": "xóa chỉ số không còn sử dụng",
+      "result": "xóa chỉ số và hiển thị danh sách chỉ số sau khi xóa"
+     },
+     {
+      "action": "xem lịch sử thay đổi chỉ số",
+      "result": "hiển thị danh sách thay đổi kèm thời gian và người thực hiện"
+     }
+    ]
+   },
+   {
+    "stt": "396",
+    "name": "Tổng hợp dữ liệu báo cáo",
+    "overview": "Hệ thống tổng hợp dữ liệu từ nhiều nguồn (mượn, đọc, tìm kiếm) vào một báo cáo thống nhất.",
+    "role": "qt",
+    "tx": [
+     {
+      "action": "yêu cầu tổng hợp dữ liệu báo cáo",
+      "result": "tổng hợp dữ liệu từ các nguồn và hiển thị bộ dữ liệu báo cáo"
+     },
+     {
+      "action": "kiểm tra tính đầy đủ của dữ liệu tổng hợp",
+      "result": "hiển thị danh sách nguồn dữ liệu còn thiếu"
+     },
+     {
+      "action": "lọc dữ liệu theo nguồn",
+      "result": "hiển thị dữ liệu thuộc nguồn đã chọn"
+     },
+     {
+      "action": "xuất dữ liệu tổng hợp ra tệp",
+      "result": "tạo tệp dữ liệu và hiển thị liên kết tải về"
+     }
+    ]
+   },
+   {
+    "stt": "397",
+    "name": "Tạo báo cáo thông minh",
+    "overview": "Hệ thống tự động tạo báo cáo định kỳ kèm nhận xét gợi ý.",
+    "role": "qt",
+    "tx": [
+     {
+      "action": "chọn mẫu báo cáo định kỳ",
+      "result": "hiển thị cấu trúc và phạm vi dữ liệu của mẫu báo cáo"
+     },
+     {
+      "action": "yêu cầu tạo báo cáo theo mẫu đã chọn",
+      "result": "tạo báo cáo và hiển thị nội dung kèm nhận xét, gợi ý"
+     },
+     {
+      "action": "gửi báo cáo qua thư điện tử",
+      "result": "gửi báo cáo và hiển thị thông báo gửi thành công"
+     },
+     {
+      "action": "xem lịch sử báo cáo đã tạo",
+      "result": "hiển thị danh sách báo cáo theo thời gian"
+     }
+    ]
+   },
+   {
+    "stt": "398",
+    "name": "Tùy chỉnh báo cáo",
+    "overview": "Quản trị có thể tùy chỉnh báo cáo theo nhu cầu riêng.",
+    "role": "qt",
+    "tx": [
+     {
+      "action": "chọn chỉ số cần đưa vào báo cáo",
+      "result": "hiển thị báo cáo theo các chỉ số đã chọn"
+     },
+     {
+      "action": "chọn khoảng thời gian của báo cáo",
+      "result": "hiển thị báo cáo trong khoảng thời gian đã chọn"
+     },
+     {
+      "action": "lưu mẫu báo cáo tùy chỉnh",
+      "result": "lưu mẫu và hiển thị thông báo lưu thành công"
+     },
+     {
+      "action": "xem danh sách mẫu báo cáo tùy chỉnh",
+      "result": "hiển thị danh sách mẫu đã lưu"
+     },
+     {
+      "action": "xuất báo cáo tùy chỉnh ra tệp",
+      "result": "tạo tệp báo cáo và hiển thị liên kết tải về"
+     }
+    ]
+   }
+  ]
+ }
+]

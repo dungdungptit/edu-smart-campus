@@ -1,810 +1,587 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import {
-  Avatar, Badge, BarChart, Button, Card, Chip, Donut, EmptyState, Field, Icon, Input, Progress, ScorePill, Select,
-  Sparkline, Stars, Textarea, Toggle, cx, useToast,
-} from '../ui/index.jsx';
-import {
-  CLASSES, COURSES, CURRENT_USER, ENTITY_COLUMNS, ENTITY_LABEL, LECTURERS, MONTH_LABELS, TOPICS, WEEK_LABELS,
-  dateStr, initials, makeRows, makeSeries, personName, rng, timeStr,
-} from '../../lib/mockData.js';
+import { Avatar, Badge, BarChart, Button, Card, Chip, Field, Icon, Input, Progress, Select, Stars, Textarea, cx, toneClass, useToast } from '../ui/index.jsx';
+import { sampleRows, sampleSpec, toneOf } from '../../config/samples.js';
+import { cap, noticeText, quotedLabel } from '../../config/transactionTypes.js';
+import { ROLE } from '../../config/roles.js';
+import { WEEK_LABELS, makeSeries, rng } from '../../lib/mockData.js';
 
-/* ---------- Shared bits ---------- */
-function ActionBar({ children, note }) {
+/* ================= Tiện ích văn bản ================= */
+const VERB = /^(xem( chi tiết| danh sách)?|thay đổi|chuyển đổi|lọc|sắp xếp|so sánh|mở khóa|mở|chỉnh sửa|điều chỉnh( thủ công)?|thiết lập|gắn|nhập|bổ sung|ghi nhận|lập|duyệt|xác nhận|từ chối|loại bỏ|xóa|gửi|chuyển|công bố|ban hành|xuất bản|xuất|thêm|lưu|đăng ký|chọn( lại)?|yêu cầu|chạy thử|kiểm tra|kích hoạt|đánh dấu|khóa|đánh giá|nộp lại|nộp|tìm kiếm|đặt)\s+/;
+const objectOf = (action) => action.replace(VERB, '');
+
+/** Phần sau "hiển thị" trong câu kết quả → tiêu đề khối kết quả. */
+function headingOf(result) {
+  const i = result.lastIndexOf('hiển thị ');
+  return cap((i >= 0 ? result.slice(i + 9) : result).replace(/\.$/, '').replace(/^lại /, ''));
+}
+/** Các thành phần được nêu trong câu kết quả, ví dụ "điểm số và số test case đạt yêu cầu". */
+function facetsOf(result) {
+  return headingOf(result)
+    .split(/,| gồm | kèm | và /)
+    .map((s) => cap(s.trim()))
+    .filter((s) => s.length > 2)
+    .slice(0, 4);
+}
+
+/** Hàng mẫu khớp nhất với câu thao tác (nhiều từ chung nhất), mặc định hàng đầu tiên. */
+function bestRow(rows, action) {
+  const words = new Set(action.toLowerCase().split(/\s+/));
+  let best = rows[0], score = 0;
+  rows.forEach((r) => {
+    const s = r.title.toLowerCase().split(/\s+/).filter((w) => w.length > 1 && words.has(w)).length;
+    if (s > score) { best = r; score = s; }
+  });
+  return best;
+}
+
+/** Phần việc hệ thống đã làm, ví dụ "cập nhật giỏ đăng ký và hiển thị…" → "Hệ thống đã cập nhật giỏ đăng ký". */
+function doneNote(result) {
+  const head = result.split(/ và hiển thị| và đưa ra/)[0];
+  return head && !/^hiển thị/.test(head) ? `Hệ thống đã ${head}` : null;
+}
+
+const fileSlug = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40);
+
+/* ================= Câu hỏi – trả lời mẫu theo use case ================= */
+const ANSWERS = {
+  295: { q: 'Thặng dư tiêu dùng là gì?', a: 'Thặng dư tiêu dùng là phần chênh lệch giữa mức giá người mua sẵn sàng trả và mức giá thực tế phải trả. Trên đồ thị, đó là phần diện tích nằm dưới đường cầu và trên đường giá thị trường.', cite: ['Giáo trình Kinh tế vi mô — tr. 112', 'Bài giảng Bài 5'], rel: ['Thặng dư sản xuất là gì?', 'Giá trần ảnh hưởng thế nào tới thặng dư?'] },
+  '295.1': { q: 'Thặng dư sản xuất là gì?', a: 'Thặng dư sản xuất là phần chênh lệch giữa giá bán thực tế và mức giá thấp nhất người bán sẵn sàng chấp nhận. Trên đồ thị, đó là phần diện tích nằm trên đường cung và dưới đường giá.', cite: ['Giáo trình Kinh tế vi mô — tr. 115'] },
+  296: { q: 'Vì sao đường cầu trong Bài 3 dốc xuống?', a: 'Theo Bài 3, đường cầu dốc xuống do quy luật cầu: khi giá tăng, lượng cầu giảm vì người mua chuyển sang hàng thay thế (hiệu ứng thay thế) và thu nhập thực tế giảm (hiệu ứng thu nhập).', cite: ['Bài giảng Bài 3 — slide 8', 'Giáo trình Kinh tế vi mô — tr. 64'] },
+  297: { q: 'Làm sao để học môn Thống kê ứng dụng hiệu quả hơn?', a: 'Ba bài kiểm tra gần nhất cho thấy bạn làm tốt phần lý thuyết nhưng mất điểm ở bài tập tính toán. Phương pháp gợi ý: ôn tập giãn cách theo lịch — mỗi ngày giải 3 bài tập ngắn trong 25 phút, ôn lại sau 1, 3 và 7 ngày.', cite: ['Phương pháp: Ôn tập giãn cách theo lịch'] },
+  '297.4': { q: 'Gợi ý cho tôi phương pháp học khác', a: 'Phương pháp thay thế: Kỹ thuật Feynman — sau mỗi bài, tự giảng lại khái niệm bằng lời đơn giản trong 5 phút; chỗ nào giảng chưa trôi chảy là chỗ cần đọc lại.', cite: ['Phương pháp: Kỹ thuật Feynman'] },
+  '299.2': { q: 'Câu 2 (bản sửa): Cầu co giãn khi |E| > 1; khi đó tăng giá làm tổng doanh thu giảm.', a: 'Nhận xét mới: câu trả lời đã nêu đúng điều kiện và hệ quả đối với doanh thu. Nên bổ sung một ví dụ số để hoàn chỉnh. Điểm câu 2: 9/10.', cite: ['Đáp án mẫu Bài 4 — Câu 2'] },
+  325: { q: 'Gợi ý hoạt động mở đầu cho Bài 5 — Thặng dư và phúc lợi', a: 'Có thể mở đầu bằng tình huống đấu giá vé hòa nhạc: mời 5 sinh viên ghi mức giá sẵn sàng trả, sau đó công bố giá bán để cả lớp tính thặng dư của từng người. Thời lượng khoảng 10 phút.', cite: ['Đề cương KTE101 — Tuần 5', 'Chuẩn đầu ra CLO2'] },
+  '325.1': { q: 'Gợi ý đề kiểm tra 15 phút cho Bài 4 — Độ co giãn', a: 'Đề gợi ý gồm 10 câu: 6 câu trắc nghiệm về khái niệm, 3 câu tính độ co giãn tại một điểm và 1 câu vận dụng về quan hệ giữa giá và tổng doanh thu.', cite: ['Ngân hàng câu hỏi KTE101 — Bài 4'] },
+  '325.2': { q: 'Gợi ý chuẩn đầu ra cho học phần Kinh tế học hành vi', a: 'CLO1: Giải thích các thiên lệch nhận thức cơ bản trong quyết định kinh tế. CLO2: Phân tích hành vi tiêu dùng có yếu tố tâm lý. CLO3: Thiết kế một can thiệp “cú hích” đơn giản cho tình huống thực tế.', cite: ['Khung chương trình QTKD 2025'] },
+  326: { q: 'Sinh viên Trần Thị Mai nghỉ học 3 buổi liên tiếp không phép, chưa liên lạc được.', a: 'Hướng xử lý gợi ý: (1) liên hệ gia đình qua số điện thoại trong hồ sơ; (2) trao đổi với giảng viên các môn bị vắng; (3) lập biên bản nếu vắng quá 20% số tiết theo quy chế; (4) hẹn gặp sinh viên trong tuần.', cite: ['Quy chế đào tạo — Điều 10', 'Quy trình xử lý sinh viên vắng học'] },
+  327: { q: 'Điều kiện để được đăng ký học vượt là gì?', a: 'Sinh viên được đăng ký học vượt khi có điểm trung bình tích lũy từ 2,5 trở lên và không bị cảnh báo học tập ở học kỳ trước. Số tín chỉ tối đa mỗi học kỳ là 25.', cite: ['Quy chế đào tạo — Điều 12, khoản 3'] },
+  381: { q: 'Độ co giãn của cầu khác độ dốc đường cầu thế nào?', a: 'Độ dốc đo thay đổi tuyệt đối của giá theo lượng, còn độ co giãn đo thay đổi phần trăm. Vì vậy trên một đường cầu tuyến tính, độ dốc không đổi nhưng độ co giãn thay đổi theo từng điểm.', cite: ['Giáo trình Kinh tế vi mô — tr. 87', 'Microeconomics, 9th ed. — p. 34'] },
+};
+function answerOf(uc, tx) {
+  return ANSWERS[`${uc.stt}.${tx.ti}`] || ANSWERS[uc.stt] || {
+    q: sampleRows(uc, 1)[0].title,
+    a: `${headingOf(tx.result)} cho “${sampleRows(uc, 1)[0].title}”, được tổng hợp từ dữ liệu học tập và học liệu của môn học.`,
+    cite: ['Kho học liệu môn học'],
+  };
+}
+
+/* ================= Khối dùng chung ================= */
+function Banner({ children, tone = 'mint', icon = 'CircleCheck' }) {
   return (
-    <div className="sticky bottom-0 -mx-5 sm:-mx-7 mt-6 flex flex-wrap items-center justify-end gap-2 border-t border-ink-200 bg-[var(--color-white)] px-5 sm:px-7 py-4 backdrop-blur">
-      {note && <span className="mr-auto text-[13px] text-ink-500">{note}</span>}
-      {children}
+    <div className={cx('flex items-center gap-2.5 rounded-[4px] px-4 py-3 text-[14px] font-semibold ring-1 ring-inset animate-fade-up', toneClass(tone))} role="status">
+      <Icon name={icon} size={18} />{children}
     </div>
   );
 }
+
 function SectionTitle({ children, right }) {
   return (
-    <div className="mb-3 mt-6 flex items-center justify-between first:mt-0">
-      <h4 className="text-[15px] font-bold text-ink-900">{children}</h4>
+    <div className="mb-2.5 mt-5 flex items-center justify-between first:mt-0">
+      <h4 className="text-[14.5px] font-bold text-ink-900">{children}</h4>
       {right}
     </div>
   );
 }
-function AiNote({ children }) {
-  return (
-    <blockquote className="border-l-[3px] border-brand-600 bg-brand-50/50 py-3 pl-4 pr-3">
-      <p className="text-[13px] font-semibold text-brand-700">Nhận định của hệ thống</p>
-      <div className="mt-1 text-[15px] leading-relaxed text-ink-800">{children}</div>
-    </blockquote>
+
+function Value({ row }) {
+  return row.badge ? <Badge tone={toneOf(row.value)}>{row.value}</Badge> : <span className="text-[14px] font-extrabold tabular-nums text-ink-900">{row.value}</span>;
+}
+
+function RowLead({ row, size = 34 }) {
+  return row.person ? <Avatar text={row.title.split(' ').slice(-2).map((w) => w[0]).join('')} size={size} /> : (
+    <span className="grid shrink-0 place-items-center rounded-[4px] bg-ink-100 text-ink-600" style={{ width: size, height: size }}><Icon name={row.icon} size={size * 0.48} /></span>
   );
 }
 
-function RowItem({ row, entity, selectable, selected, onSelect, right }) {
+function ItemCard({ row, status, note }) {
   return (
-    <div className={cx('flex items-center gap-3 px-3 py-3 border-b border-ink-100 transition-colors', selected ? 'bg-brand-50' : 'hover:bg-ink-50')}>
-      {selectable && (
-        <input type="checkbox" checked={!!selected} onChange={onSelect} className="h-4 w-4 accent-brand-600" aria-label={`Chọn ${row.title}`} />
-      )}
-      {row.avatar ? <Avatar text={row.avatar} size={36} /> : (
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-ink-100 text-ink-600">
-          <Icon name={{ course: 'BookOpen', doc: row.kind === 'Video' ? 'Video' : row.kind === 'MOOC' ? 'Globe' : 'FileText', question: 'FileQuestion', code: 'Code', student: 'User' }[entity]} size={17} />
-        </span>
-      )}
+    <Card className="flex items-center gap-3 rounded-[4px] p-4">
+      <RowLead row={row} size={42} />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold text-ink-900">{row.title}</p>
-        <p className="truncate text-xs text-ink-500">{row.sub}</p>
+        <p className="text-[15px] font-bold leading-snug text-ink-900">{row.title}</p>
+        <p className="text-[12.5px] text-ink-500">{row.sub}</p>
+        {note && <p className="mt-1 text-[12.5px] font-medium text-mint-700">{note}</p>}
       </div>
-      <div className="hidden sm:flex items-center gap-2 text-xs text-ink-600">
-        {row.cells.map((c, i) => <span key={i} className="rounded-lg bg-ink-100 px-2 py-1 font-medium">{c}</span>)}
-      </div>
-      {right ?? (row.status ? <Badge tone={row.status.tone}>{row.status.label}</Badge> : row.score != null && (entity === 'code' ? <Badge tone="mint">{row.score}/10</Badge> : <ScorePill value={row.score} />))}
-    </div>
+      {status ? <Badge tone={toneOf(status)} icon="Tag">{status}</Badge> : <Value row={row} />}
+    </Card>
   );
 }
 
-function DataTable({ rows, entity }) {
-  const cols = ENTITY_COLUMNS[entity];
+function RowList({ uc, rows, mark, selectable, selected, onSelect, tag }) {
+  const { label } = sampleSpec(uc);
   return (
-    <div className="overflow-x-auto rounded-2xl ring-1 ring-ink-200">
-      <table className="w-full min-w-[560px] text-sm">
-        <thead className="bg-ink-50 text-left text-xs font-semibold text-ink-500">
-          <tr>{cols.map((c) => <th key={c} className="px-4 py-3">{c}</th>)}</tr>
-        </thead>
-        <tbody className="divide-y divide-ink-100">
-          {rows.map((r) => (
-            <tr key={r.id + r.title} className="hover:bg-ink-50/70 transition-colors">
-              <td className="px-4 py-3">
-                <div className="flex items-center gap-3">
-                  {r.avatar && <Avatar text={r.avatar} size={30} />}
-                  <div className="min-w-0"><p className="font-semibold text-ink-900 line-clamp-1">{r.title}</p><p className="text-xs text-ink-500">{r.sub}</p></div>
-                </div>
-              </td>
-              {r.cells.map((c, i) => <td key={i} className="px-4 py-3 text-ink-700 whitespace-nowrap">{c}</td>)}
-              <td className="px-4 py-3">{r.status ? <Badge tone={r.status.tone}>{r.status.label}</Badge> : entity === 'code' ? <b>{r.score}</b> : <ScorePill value={r.score} />}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-const REASONS = [
-  'Kết quả các học phần nền tảng đạt từ 8.0 trở lên',
-  'Phù hợp với mục tiêu nghề nghiệp đã khai báo trong hồ sơ',
-  'Được 86% sinh viên cùng ngành đánh giá hữu ích',
-  'Bám sát chuẩn đầu ra của chương trình đào tạo',
-  'Lấp khoảng trống kỹ năng “phân tích dữ liệu” đã phát hiện',
-  'Có lịch học không trùng với thời khoá biểu hiện tại',
-];
-
-/* ---------- Screens ---------- */
-function ListScreen({ ctx }) {
-  const rows = useMemo(() => makeRows(ctx.entity, ctx.seed, 7), [ctx]);
-  const [q, setQ] = useState('');
-  const [view, setView] = useState('list');
-  const shown = rows.filter((r) => r.title.toLowerCase().includes(q.toLowerCase()));
-  return (
-    <>
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="relative flex-1 min-w-48">
-          <Icon name="Search" size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-400" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Tìm trong ${rows.length} ${ENTITY_LABEL[ctx.entity]}…`} className="w-full h-10 rounded-xl bg-white pl-9 pr-3 text-sm ring-1 ring-inset ring-ink-200 focus:outline-none focus:ring-2 focus:ring-brand-500" />
-        </div>
-        <div className="flex rounded-xl bg-ink-100 p-1">
-          {[['list', 'List'], ['table', 'Table']].map(([k, ic]) => (
-            <button key={k} onClick={() => setView(k)} aria-label={k === 'list' ? 'Dạng danh sách' : 'Dạng bảng'} className={cx('grid h-8 w-9 place-items-center rounded-lg transition', view === k ? 'bg-white  text-ink-900' : 'text-ink-500')}>
-              <Icon name={ic} size={16} />
-            </button>
-          ))}
-        </div>
+    <div className="overflow-hidden rounded-[4px] ring-1 ring-ink-200">
+      <div className="flex items-center gap-3 bg-ink-50 px-4 py-2 text-[12px] font-semibold text-ink-500">
+        {selectable && <span className="w-4" />}
+        <span className="flex-1">{rows[0]?.person ? 'Sinh viên' : 'Đối tượng'}</span><span>{label}</span>
       </div>
-      <p className="mt-4 mb-2 text-[13px] text-ink-500">Hiển thị <b className="text-ink-800">{shown.length}</b> kết quả · cập nhật lúc {timeStr(rng(ctx.seed))} hôm nay</p>
-      {shown.length === 0 ? <EmptyState title="Không có kết quả phù hợp" desc="Thử từ khoá khác hoặc xoá bộ lọc đang áp dụng." /> :
-        view === 'table' ? <DataTable rows={shown} entity={ctx.entity} /> : (
-          <div className="space-y-1">
-            {shown.map((r, i) => (
-              <div key={r.id + i} className="animate-fade-up" style={{ animationDelay: `${i * 35}ms` }}>
-                <RowItem row={r} entity={ctx.entity} />
-                {ctx.entity !== 'student' && ctx.entity !== 'code' && i < 3 && (
-                  <p className="ml-15 -mt-1 mb-1 flex items-center gap-1.5 pl-3 text-xs text-ink-500"><Icon name="CornerDownRight" size={12} />{REASONS[(i + ctx.seed.length) % REASONS.length]}</p>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
-      <ActionBar note={`Đồng bộ với Cổng đào tạo · ${dateStr(rng(ctx.seed + 'd'), 2)}`}>
-        <Button icon="RefreshCw">Làm mới</Button>
-        <Button variant="dark" icon="Download">Xuất danh sách</Button>
-      </ActionBar>
-    </>
-  );
-}
-
-function DetailScreen({ ctx }) {
-  const r = rng(ctx.seed);
-  const row = makeRows(ctx.entity, ctx.seed, 1)[0];
-  const conf = r.int(78, 96);
-  const factors = [['Kết quả học tập', r.int(60, 95)], ['Mức độ tương tác', r.int(40, 90)], ['Mục tiêu cá nhân', r.int(50, 95)], ['Xu hướng cùng ngành', r.int(30, 85)]];
-  return (
-    <>
-      <Card className="p-5">
-        <div className="flex items-start gap-4">
-          {row.avatar ? <Avatar text={row.avatar} size={52} /> : <span className="grid h-13 w-13 shrink-0 place-items-center rounded-2xl bg-brand-500 text-white"><Icon name="BookMarked" size={24} /></span>}
+      {rows.map((r, i) => (
+        <div key={r.title} className={cx('flex items-center gap-3 border-t border-ink-100 bg-white px-4 py-2.5 animate-fade-up', selected === i && 'bg-brand-50')} style={{ animationDelay: `${i * 30}ms` }}>
+          {selectable && <input type="radio" name={`sel-${uc.stt}`} checked={selected === i} onChange={() => onSelect(i)} className="h-4 w-4 accent-brand-600" aria-label={`Chọn ${r.title}`} />}
+          <RowLead row={r} />
           <div className="min-w-0 flex-1">
-            <p className="text-xl font-extrabold leading-snug text-ink-900">{row.title}</p>
-            <p className="text-sm text-ink-500">{row.sub}</p>
-            <div className="mt-2 flex flex-wrap gap-1.5">{row.cells.map((c) => <Badge key={c}>{c}</Badge>)}</div>
+            <p className="truncate text-[14px] font-semibold text-ink-900">{r.title}</p>
+            <p className="truncate text-[12px] text-ink-500">{r.sub}</p>
           </div>
-        </div>
-      </Card>
-      <SectionTitle>Vì sao hệ thống đề xuất</SectionTitle>
-      <AiNote>
-        Độ tin cậy của đề xuất: <b>{conf}%</b>. {REASONS[r.int(0, 5)]}; đồng thời {REASONS[r.int(0, 5)].toLowerCase()}.
-      </AiNote>
-      <SectionTitle>Các yếu tố ảnh hưởng</SectionTitle>
-      <div className="space-y-3.5">
-        {factors.map(([k, v]) => (
-          <div key={k}>
-            <div className="mb-1.5 flex justify-between text-sm"><span className="font-medium text-ink-700">{k}</span><span className="font-bold text-ink-900">{v}%</span></div>
-            <Progress value={v} />
-          </div>
-        ))}
-      </div>
-      <SectionTitle>So với kỳ trước</SectionTitle>
-      <div className="grid grid-cols-3 gap-3">
-        {[['Điểm TB', '3.21', '+0.18'], ['Tín chỉ đạt', '18', '+3'], ['Chuyên cần', '94%', '+6%']].map(([k, v, d]) => (
-          <Card key={k} className="p-3.5"><p className="text-xs text-ink-500">{k}</p><p className="text-xl font-extrabold text-ink-900">{v}</p><p className="text-xs font-semibold text-mint-700">{d}</p></Card>
-        ))}
-      </div>
-      <ActionBar><Button icon="ThumbsDown">Không phù hợp</Button><Button variant="primary" icon="Check">Chấp nhận đề xuất</Button></ActionBar>
-    </>
-  );
-}
-
-function HistoryScreen({ ctx }) {
-  const r = rng(ctx.seed);
-  const verbs = ['đã nhận đề xuất mới', 'đã cập nhật', 'đã duyệt', 'đã xem', 'đã phản hồi', 'đã xuất báo cáo'];
-  const items = Array.from({ length: 7 }, () => ({ who: r.next() > 0.4 ? personName(r) : 'Hệ thống AI', what: r.pick(verbs), date: dateStr(r, 40), time: timeStr(r) }))
-    .sort((a, b) => b.date.split('/').reverse().join('').localeCompare(a.date.split('/').reverse().join('')));
-  const [range, setRange] = useState('30 ngày');
-  return (
-    <>
-      <div className="flex flex-wrap gap-2">{['7 ngày', '30 ngày', 'Học kỳ này', 'Tất cả'].map((x) => <Chip key={x} active={range === x} onClick={() => setRange(x)}>{x}</Chip>)}</div>
-      <ol className="relative mt-6 ml-3 border-l-2 border-ink-100">
-        {items.map((it, i) => (
-          <li key={i} className="relative mb-5 ml-6 animate-fade-up" style={{ animationDelay: `${i * 40}ms` }}>
-            <span className={cx('absolute -left-[37px] top-0 grid h-6 w-6 place-items-center rounded-full ring-4 ring-[var(--color-white)]', it.who === 'Hệ thống AI' ? 'bg-iris-500 text-white' : 'bg-brand-100 text-brand-700')}>
-              <Icon name={it.who === 'Hệ thống AI' ? 'Cpu' : 'User'} size={12} />
-            </span>
-            <p className="text-sm"><b className="text-ink-900">{it.who}</b> <span className="text-ink-600">{it.what}</span> — <span className="text-ink-700">{makeRows(ctx.entity, ctx.seed + i, 1)[0].title}</span></p>
-            <p className="text-xs text-ink-500">{it.date} · {it.time}</p>
-          </li>
-        ))}
-      </ol>
-      <ActionBar note="Lưu trữ 24 tháng gần nhất"><Button icon="Download">Xuất nhật ký</Button><Button variant="dark">Tải thêm</Button></ActionBar>
-    </>
-  );
-}
-
-function ReportScreen({ ctx }) {
-  const r = rng(ctx.seed);
-  const [period, setPeriod] = useState('Tuần');
-  const series = makeSeries(ctx.seed + period, period === 'Tuần' ? 10 : 7, 30, 100);
-  const labels = period === 'Tuần' ? WEEK_LABELS : MONTH_LABELS;
-  const kpi = [
-    ['Lượt sử dụng', (r.int(12, 48) * 100).toLocaleString('vi-VN'), `+${r.int(4, 22)}%`, 'Activity'],
-    ['Tỷ lệ hài lòng', `${r.int(82, 96)}%`, `+${r.int(1, 6)}%`, 'ThumbsUp'],
-    ['Độ chính xác', `${r.int(84, 95)}%`, `+${r.int(1, 4)}%`, 'Target'],
-  ];
-  const parts = [
-    { label: 'Sinh viên', value: r.int(40, 70), color: 'var(--color-brand-500)' },
-    { label: 'Giảng viên', value: r.int(10, 25), color: 'var(--color-iris-500)' },
-    { label: 'Cố vấn', value: r.int(5, 15), color: 'var(--color-sun-500)' },
-    { label: 'Thủ thư', value: r.int(3, 10), color: 'var(--color-mint-600)' },
-  ];
-  return (
-    <>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        {kpi.map(([k, v, d, ic], i) => (
-          <Card key={k} className="p-4">
-            <div className="flex items-center justify-between"><span className="text-xs font-medium text-ink-500">{k}</span><Icon name={ic} size={16} className="text-ink-400" /></div>
-            <p className="mt-1 text-3xl font-extrabold text-ink-900">{v}</p>
-            <div className="flex items-center justify-between"><span className="text-xs font-semibold text-mint-700">{d} so với kỳ trước</span><Sparkline values={makeSeries(ctx.seed + k, 8)} width={60} height={22} color={['var(--color-brand-500)', 'var(--color-iris-500)', 'var(--color-mint-600)'][i]} /></div>
-          </Card>
-        ))}
-      </div>
-      <Card className="mt-4 p-5">
-        <div className="mb-4 flex items-center justify-between">
-          <div><p className="font-bold text-ink-900">Xu hướng theo thời gian</p><p className="text-xs text-ink-500">Học kỳ 1 · 2026–2027</p></div>
-          <div className="flex rounded-xl bg-ink-100 p-1 text-[13px] font-semibold">
-            {['Tuần', 'Tháng'].map((p) => <button key={p} onClick={() => setPeriod(p)} className={cx('rounded-lg px-3 py-1 transition', period === p ? 'bg-white  text-ink-900' : 'text-ink-500')}>{p}</button>)}
-          </div>
-        </div>
-        <BarChart values={series} labels={labels} />
-      </Card>
-      <div className="mt-4 grid gap-4">
-        <Card className="flex items-center gap-5 p-5">
-          <Donut parts={parts} />
-          <ul className="grid flex-1 grid-cols-2 gap-x-6 gap-y-2 text-sm">{parts.map((p) => <li key={p.label} className="flex items-center gap-2 whitespace-nowrap"><span className="h-2.5 w-2.5 rounded-full" style={{ background: p.color }} /><span className="text-ink-600">{p.label}</span><b className="ml-auto pl-3">{p.value}</b></li>)}</ul>
-        </Card>
-        <Card className="p-5">
-          <p className="mb-3 font-bold text-ink-900">Nổi bật</p>
-          <div className="space-y-1">{makeRows(ctx.entity, ctx.seed + 'top', 4).map((row) => <RowItem key={row.id + row.title} row={row} entity={ctx.entity} />)}</div>
-        </Card>
-      </div>
-      <ActionBar note="Số liệu tự động cập nhật mỗi 15 phút"><Button icon="Share2">Chia sẻ</Button><Button variant="dark" icon="Download">Xuất báo cáo</Button></ActionBar>
-    </>
-  );
-}
-
-function TrackScreen({ ctx }) {
-  const r = rng(ctx.seed);
-  const steps = ['Tiếp nhận', 'Đang xử lý', 'Kiểm tra', 'Hoàn tất'];
-  const cur = r.int(1, 2);
-  const [remind, setRemind] = useState(true);
-  return (
-    <>
-      <Card className="p-5">
-        <div className="flex items-center justify-between"><p className="font-bold text-ink-900">Tiến độ hiện tại</p><Badge tone="iris" icon="Clock">Dự kiến xong {dateStr(r, 0)}</Badge></div>
-        <div className="mt-5 flex items-center">
-          {steps.map((s, i) => (
-            <React.Fragment key={s}>
-              <div className="flex flex-col items-center gap-2">
-                <span className={cx('grid h-9 w-9 place-items-center rounded-full text-sm font-bold', i < cur ? 'bg-mint-600 text-white' : i === cur ? 'bg-brand-600 text-white ring-4 ring-brand-100' : 'bg-ink-100 text-ink-400')}>{i < cur ? <Icon name="Check" size={16} /> : i + 1}</span>
-                <span className={cx('text-xs font-semibold', i <= cur ? 'text-ink-900' : 'text-ink-400')}>{s}</span>
-              </div>
-              {i < steps.length - 1 && <div className={cx('mx-1 mb-6 h-0.5 flex-1', i < cur ? 'bg-mint-600' : 'bg-ink-200')} />}
-            </React.Fragment>
-          ))}
-        </div>
-      </Card>
-      <SectionTitle>Mức độ hoàn thành theo tuần</SectionTitle>
-      <Card className="p-5"><BarChart values={makeSeries(ctx.seed, 8, 20, 100)} labels={WEEK_LABELS} suffix="%" /></Card>
-      <Toggle checked={remind} onChange={setRemind} label="Nhắc tôi khi có thay đổi" desc="Gửi thông báo trong ứng dụng và email" />
-      <ActionBar><Button variant="primary" icon="Bell">Lưu theo dõi</Button></ActionBar>
-    </>
-  );
-}
-
-function CompareScreen({ ctx }) {
-  const r = rng(ctx.seed);
-  const crit = ['Điểm trung bình', 'Chuyên cần', 'Hoàn thành bài tập', 'Tương tác trên lớp', 'Kỹ năng mềm'];
-  const a = crit.map(() => r.int(55, 95)), b = crit.map(() => r.int(55, 95));
-  return (
-    <>
-      <div className="grid grid-cols-2 gap-3">
-        {[['Học kỳ trước', 'HK2 2025–2026', 'ink'], ['Học kỳ này', 'HK1 2026–2027', 'brand']].map(([t, s, tone]) => (
-          <Card key={t} className={cx('p-4', tone === 'brand' && 'ring-2 ring-brand-300')}><p className="text-xs text-ink-500">{s}</p><p className="font-bold text-ink-900">{t}</p></Card>
-        ))}
-      </div>
-      <div className="mt-5 space-y-4">
-        {crit.map((c, i) => (
-          <div key={c}>
-            <div className="mb-1.5 flex justify-between text-sm"><span className="font-medium text-ink-700">{c}</span>
-              <span className={cx('font-bold', b[i] >= a[i] ? 'text-mint-700' : 'text-red-600')}>{b[i] >= a[i] ? '+' : ''}{b[i] - a[i]}</span></div>
-            <div className="space-y-1"><Progress value={a[i]} tone="sun" /><Progress value={b[i]} /></div>
-          </div>
-        ))}
-      </div>
-      <AiNote>Tiến bộ rõ nhất ở <b>{crit[b.map((v, i) => v - a[i]).indexOf(Math.max(...b.map((v, i) => v - a[i])))]}</b>. Nên duy trì nhịp học hiện tại và bổ sung 1 buổi ôn tập mỗi tuần.</AiNote>
-      <ActionBar><Button variant="dark" icon="Download">Xuất bảng so sánh</Button></ActionBar>
-    </>
-  );
-}
-
-function FilterScreen({ ctx }) {
-  const r = rng(ctx.seed);
-  const groups = {
-    student: [['Lớp', CLASSES.slice(0, 5)], ['Trạng thái', ['Đang học', 'Cần chú ý', 'Bảo lưu']], ['Học kỳ', ['HK1 2026–2027', 'HK2 2025–2026']]],
-    course: [['Chương trình', ['Quản trị kinh doanh', 'Công tác xã hội', 'Luật', 'Truyền thông']], ['Học kỳ', ['HK1', 'HK2', 'Hè']], ['Loại học phần', ['Bắt buộc', 'Tự chọn', 'Bổ trợ']]],
-    doc: [['Định dạng', ['Sách', 'Bài báo', 'Video', 'MOOC', 'Luận văn']], ['Ngôn ngữ', ['Tiếng Việt', 'English']], ['Chủ đề', TOPICS.slice(0, 6)]],
-    question: [['Dạng câu hỏi', ['Trắc nghiệm', 'Tự luận', 'Điền khuyết']], ['Chủ đề', TOPICS.slice(0, 5)], ['Mức nhận thức', ['Nhớ', 'Hiểu', 'Vận dụng', 'Phân tích']]],
-    code: [['Ngôn ngữ', ['Python', 'SQL', 'C++', 'Java']], ['Kết quả', ['Đạt toàn bộ', 'Đạt một phần', 'Lỗi biên dịch']]],
-  }[ctx.entity];
-  const [sel, setSel] = useState(() => ({ [groups[0][0]]: [groups[0][1][0]] }));
-  const toggle = (g, v) => setSel((s) => { const cur = s[g] || []; return { ...s, [g]: cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v] }; });
-  const active = Object.entries(sel).flatMap(([g, vs]) => vs.map((v) => [g, v]));
-  const rows = makeRows(ctx.entity, ctx.seed + active.length, Math.max(2, 7 - active.length));
-  return (
-    <>
-      {groups.map(([g, opts]) => (
-        <div key={g} className="mb-5">
-          <p className="mb-2 text-[13px] font-semibold text-ink-700">{g}</p>
-          <div className="flex flex-wrap gap-2">{opts.map((o) => <Chip key={o} active={(sel[g] || []).includes(o)} onClick={() => toggle(g, o)}>{o}</Chip>)}</div>
+          {mark?.(i) && <Badge tone="iris" icon="Sparkles">{mark(i)}</Badge>}
+          {tag && <Badge tone="ink">{tag}</Badge>}
+          <Value row={r} />
         </div>
       ))}
-      <div className="rounded-2xl bg-ink-50 p-4">
-        <div className="mb-2 flex items-center justify-between">
-          <p className="text-sm font-semibold text-ink-800">Đang áp dụng {active.length} bộ lọc · <span className="text-brand-700">{rows.length} kết quả</span></p>
-          {active.length > 0 && <button onClick={() => setSel({})} className="text-[13px] font-semibold text-brand-700 hover:underline">Xoá tất cả</button>}
-        </div>
-        <div className="flex flex-wrap gap-1.5">{active.map(([g, v]) => <Badge key={g + v} tone="brand">{v} <button onClick={() => toggle(g, v)} aria-label={`Bỏ ${v}`}><Icon name="X" size={12} /></button></Badge>)}</div>
-        <div className="mt-3 space-y-1">{rows.slice(0, 4).map((row) => <RowItem key={row.id + row.title} row={row} entity={ctx.entity} />)}</div>
-      </div>
-      <ActionBar note={`Đã lưu ${r.int(2, 5)} bộ lọc yêu thích`}><Button icon="BookMarked">Lưu bộ lọc</Button><Button variant="primary" icon="Check">Áp dụng bộ lọc</Button></ActionBar>
-    </>
-  );
-}
-
-function SearchScreen({ ctx }) {
-  const [q, setQ] = useState(ctx.entity === 'doc' ? 'tác động của bình đẳng giới tới thị trường lao động' : 'cách tính thặng dư tiêu dùng');
-  const [lang, setLang] = useState('Tất cả');
-  const rows = makeRows(ctx.entity === 'student' ? 'doc' : ctx.entity, ctx.seed + q.length, 5).filter((x) => lang === 'Tất cả' || x.cells[1] === lang);
-  return (
-    <>
-      <div className="relative">
-        <Icon name="Search" size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-brand-600" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} className="w-full h-14 rounded-2xl bg-white pl-12 pr-28 text-[15px] ring-2 ring-brand-200 focus:outline-none focus:ring-brand-500 " aria-label="Câu truy vấn" />
-        <Button variant="primary" size="sm" className="absolute right-2 top-1/2 -translate-y-1/2">Tìm</Button>
-      </div>
-      <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px]">
-        <Badge tone="iris">Ý định: tìm tài liệu học thuật</Badge>
-        <Badge tone="ink" icon="Languages">Mở rộng sang tiếng Anh</Badge>
-        <span className="ml-auto flex gap-1.5">{['Tất cả', 'Tiếng Việt', 'English'].map((l) => <Chip key={l} active={lang === l} onClick={() => setLang(l)}>{l}</Chip>)}</span>
-      </div>
-      <p className="mt-5 mb-2 text-[13px] text-ink-500">Khoảng {rows.length * 23} kết quả · 0,{rng(q).int(12, 48)} giây · xếp theo độ liên quan</p>
-      <div className="space-y-2">
-        {rows.map((row, i) => (
-          <Card key={row.id + i} className="p-4 hover: transition-shadow animate-fade-up" style={{ animationDelay: `${i * 40}ms` }}>
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="font-semibold text-iris-700 hover:underline">{row.title}</p>
-                <p className="text-xs text-ink-500">{row.sub} · {row.cells.join(' · ')}</p>
-                <p className="mt-1.5 text-sm text-ink-600 line-clamp-2">… đoạn trích có nội dung liên quan tới <mark className="rounded bg-sun-100 px-0.5">{q.split(' ').slice(0, 3).join(' ')}</mark>, được hệ thống nhận diện theo ngữ nghĩa dù không trùng khớp từ khoá …</p>
-              </div>
-              <ScorePill value={row.score} />
-            </div>
-          </Card>
-        ))}
-      </div>
-      <ActionBar note="Gợi ý: “giới và việc làm”, “gender pay gap”"><Button icon="History">Lịch sử tìm kiếm</Button></ActionBar>
-    </>
-  );
-}
-
-function ExportScreen({ ctx }) {
-  const toast = useToast();
-  const [fmt, setFmt] = useState('xlsx');
-  const [state, setState] = useState('idle');
-  const [pct, setPct] = useState(0);
-  const cols = ENTITY_COLUMNS[ctx.entity].concat(['Ngày cập nhật', 'Người phụ trách']);
-  const [checked, setChecked] = useState(cols.slice(0, 4));
-  useEffect(() => {
-    if (state !== 'run') return;
-    const t = setInterval(() => setPct((p) => { if (p >= 100) { clearInterval(t); setState('done'); toast('Đã tạo file thành công'); return 100; } return p + 12; }), 120);
-    return () => clearInterval(t);
-  }, [state]);
-  const fname = `edusmart_${ctx.uc.name.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 32)}_03122026.${fmt}`;
-  return (
-    <>
-      <SectionTitle>Định dạng</SectionTitle>
-      <div className="grid grid-cols-3 gap-3">
-        {[['xlsx', 'Excel', 'FileSpreadsheet', 'text-mint-700'], ['pdf', 'PDF', 'FileText', 'text-red-600'], ['csv', 'CSV', 'Hash', 'text-iris-600']].map(([k, l, ic, c]) => (
-          <button key={k} onClick={() => setFmt(k)} className={cx('rounded-2xl p-4 text-left ring-1 transition-all', fmt === k ? 'ring-2 ring-brand-500 bg-brand-50/50' : 'ring-ink-200 hover:ring-ink-300 bg-white')}>
-            <Icon name={ic} size={22} className={c} /><p className="mt-2 font-bold text-ink-900">{l}</p><p className="text-xs text-ink-500">.{k}</p>
-          </button>
-        ))}
-      </div>
-      <div className="mt-5 grid gap-4 sm:grid-cols-2">
-        <Field label="Phạm vi thời gian"><Select options={['Học kỳ 1 · 2026–2027', '30 ngày gần nhất', 'Năm học 2025–2026', 'Tuỳ chọn…']} /></Field>
-        <Field label="Đối tượng"><Select options={['Tất cả', ...CLASSES.slice(0, 3)]} /></Field>
-      </div>
-      <SectionTitle>Cột dữ liệu</SectionTitle>
-      <div className="grid grid-cols-2 gap-2">
-        {cols.map((c) => (
-          <label key={c} className="flex items-center gap-2 rounded-xl px-3 py-2 ring-1 ring-ink-200 text-sm cursor-pointer hover:bg-ink-50">
-            <input type="checkbox" className="h-4 w-4 accent-brand-600" checked={checked.includes(c)} onChange={() => setChecked((x) => x.includes(c) ? x.filter((y) => y !== c) : [...x, c])} />{c}
-          </label>
-        ))}
-      </div>
-      <Card className="mt-5 flex items-center gap-3 p-4">
-        <span className="grid h-10 w-10 place-items-center rounded-xl bg-ink-100"><Icon name="Paperclip" size={18} /></span>
-        <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{fname}</p>
-          {state === 'idle' ? <p className="text-xs text-ink-500">{checked.length} cột · khoảng {rng(ctx.seed).int(120, 980)} dòng</p> : <Progress value={pct} tone={state === 'done' ? 'mint' : 'brand'} className="mt-1.5" />}
-        </div>
-        {state === 'done' && <Badge tone="mint" icon="Check">Sẵn sàng</Badge>}
-      </Card>
-      <ActionBar>
-        {state === 'done' ? <Button variant="success" icon="Download">Tải xuống</Button> :
-          <Button variant="primary" icon={state === 'run' ? 'LoaderCircle' : 'Download'} onClick={() => { setPct(0); setState('run'); }} disabled={state === 'run'}>{state === 'run' ? 'Đang tạo file…' : 'Xuất file'}</Button>}
-      </ActionBar>
-    </>
-  );
-}
-
-function RateScreen({ ctx }) {
-  const toast = useToast();
-  const [stars, setStars] = useState(4);
-  const [thumb, setThumb] = useState('up');
-  const [tags, setTags] = useState(['Đúng nhu cầu']);
-  const tagList = ['Đúng nhu cầu', 'Dễ hiểu', 'Kịp thời', 'Chưa sát trình độ', 'Thiếu ví dụ', 'Trùng lặp'];
-  const row = makeRows(ctx.entity, ctx.seed, 1)[0];
-  return (
-    <>
-      <Card className="p-4"><RowItem row={row} entity={ctx.entity} right={<span />} /></Card>
-      <div className="mt-6 text-center">
-        <p className="font-bold text-ink-900">Bạn thấy nội dung này thế nào?</p>
-        <div className="mt-3 flex justify-center"><Stars value={stars} onChange={setStars} size={34} /></div>
-        <p className="mt-1 text-sm font-semibold text-sun-700">{['', 'Chưa hữu ích', 'Tạm được', 'Ổn', 'Hữu ích', 'Rất hữu ích'][stars]}</p>
-        <div className="mt-4 inline-flex gap-2">
-          {[['up', 'ThumbsUp', 'Hữu ích'], ['down', 'ThumbsDown', 'Không hữu ích']].map(([k, ic, l]) => (
-            <Button key={k} variant={thumb === k ? (k === 'up' ? 'success' : 'danger') : 'outline'} icon={ic} onClick={() => setThumb(k)}>{l}</Button>
-          ))}
-        </div>
-      </div>
-      <SectionTitle>Điều gì khiến bạn chọn như vậy?</SectionTitle>
-      <div className="flex flex-wrap gap-2">{tagList.map((t) => <Chip key={t} active={tags.includes(t)} onClick={() => setTags((x) => x.includes(t) ? x.filter((y) => y !== t) : [...x, t])}>{t}</Chip>)}</div>
-      <div className="mt-5"><Field label="Góp ý thêm (không bắt buộc)" hint="Phản hồi giúp hệ thống gợi ý chính xác hơn cho bạn."><Textarea placeholder="Ví dụ: mong có thêm tài liệu tiếng Việt…" /></Field></div>
-      <ActionBar><Button variant="primary" icon="Send" onClick={() => toast('Cảm ơn bạn đã đánh giá!')}>Gửi đánh giá</Button></ActionBar>
-    </>
-  );
-}
-
-function ApproveScreen({ ctx }) {
-  const toast = useToast();
-  const rows = useMemo(() => makeRows(ctx.entity, ctx.seed, 5).map((x, i) => ({ ...x, st: i === 0 ? 'review' : 'pending' })), [ctx]);
-  const [items, setItems] = useState(rows);
-  const [cur, setCur] = useState(0);
-  const act = (st, msg) => { setItems((x) => x.map((it, i) => i === cur ? { ...it, st } : it)); toast(msg, st === 'rejected' ? 'danger' : 'mint'); setCur((c) => Math.min(c + 1, items.length - 1)); };
-  const it = items[cur];
-  const stBadge = { review: ['Đang xem', 'iris'], pending: ['Chờ duyệt', 'sun'], approved: ['Đã duyệt', 'mint'], rejected: ['Từ chối', 'danger'], revise: ['Yêu cầu sửa', 'brand'] };
-  const done = items.filter((x) => x.st === 'approved' || x.st === 'rejected').length;
-  return (
-    <>
-      <div className="mb-4 flex items-center gap-3"><Progress value={(done / items.length) * 100} tone="mint" /><span className="whitespace-nowrap text-[13px] font-semibold text-ink-600">{done}/{items.length} đã xử lý</span></div>
-      <div className="grid gap-4 sm:grid-cols-[220px_1fr]">
-        <div className="space-y-1.5">
-          {items.map((x, i) => (
-            <button key={x.id + i} onClick={() => setCur(i)} className={cx('w-full rounded-xl p-3 text-left transition', i === cur ? 'bg-ink-900 text-white' : 'bg-white ring-1 ring-ink-200 hover:ring-ink-300')}>
-              <p className="line-clamp-1 text-[13px] font-semibold">{x.title}</p>
-              <span className="mt-1 inline-block"><Badge tone={stBadge[i === cur ? 'review' : x.st][1]}>{stBadge[i === cur && x.st === 'pending' ? 'review' : x.st][0]}</Badge></span>
-            </button>
-          ))}
-        </div>
-        <Card className="p-5">
-          <div className="flex items-center gap-2"><Badge tone="iris">Đề xuất tự động</Badge><span className="text-xs text-ink-500">Gửi bởi {LECTURERS[cur % LECTURERS.length]} · {dateStr(rng(ctx.seed + cur), 5)}</span></div>
-          <p className="mt-3 text-xl font-extrabold leading-snug text-ink-900">{it.title}</p>
-          <p className="text-sm text-ink-500">{it.sub}</p>
-          <div className="mt-4 space-y-2 rounded-xl bg-ink-50 p-4 text-sm text-ink-700">
-            <p className="font-semibold text-ink-900">Danh mục kiểm tra</p>
-            {['Nội dung chính xác, không sai lệch kiến thức', 'Phù hợp chuẩn đầu ra học phần', 'Ngôn ngữ phù hợp, không thiên kiến giới', 'Đã kiểm tra trùng lặp'].map((c, i) => (
-              <label key={c} className="flex items-center gap-2"><input type="checkbox" defaultChecked={i < 3} className="h-4 w-4 accent-mint-600" />{c}</label>
-            ))}
-          </div>
-          <div className="mt-4"><Field label="Ghi chú cho người gửi"><Textarea placeholder="Nhập nhận xét…" /></Field></div>
-        </Card>
-      </div>
-      <ActionBar>
-        <Button icon="X" onClick={() => act('rejected', 'Đã từ chối')}>Từ chối</Button>
-        <Button variant="soft" icon="Pencil" onClick={() => act('revise', 'Đã gửi yêu cầu chỉnh sửa')}>Yêu cầu sửa</Button>
-        <Button variant="success" icon="Check" onClick={() => act('approved', 'Đã duyệt thành công')}>Duyệt</Button>
-      </ActionBar>
-    </>
-  );
-}
-
-function ConfigScreen({ ctx }) {
-  const toast = useToast();
-  const r = rng(ctx.seed);
-  const [a, setA] = useState(r.int(60, 80));
-  const [b, setB] = useState(r.int(30, 50));
-  const [t1, setT1] = useState(true);
-  const [t2, setT2] = useState(false);
-  const [t3, setT3] = useState(true);
-  return (
-    <>
-      <Card className="p-5">
-        <p className="font-bold text-ink-900">Ngưỡng áp dụng</p>
-        {[['Ngưỡng tăng mức', a, setA, 'Khi tỷ lệ trả lời đúng vượt mức này'], ['Ngưỡng giảm mức', b, setB, 'Khi tỷ lệ trả lời đúng thấp hơn mức này']].map(([l, v, set, d]) => (
-          <div key={l} className="mt-4">
-            <div className="flex justify-between text-sm"><span className="font-semibold text-ink-700">{l}</span><b className="text-brand-700">{v}%</b></div>
-            <input type="range" min={0} max={100} value={v} onChange={(e) => set(Number(e.target.value))} className="mt-2 w-full accent-brand-600" aria-label={l} />
-            <p className="text-xs text-ink-500">{d}</p>
-          </div>
-        ))}
-      </Card>
-      <Card className="mt-4 divide-y divide-ink-100 px-5 py-1">
-        <Toggle checked={t1} onChange={setT1} label="Tự động áp dụng" desc="Áp dụng ngay khi có dữ liệu mới, không cần duyệt thủ công" />
-        <Toggle checked={t2} onChange={setT2} label="Chỉ áp dụng cho lớp thí điểm" desc="Giới hạn trong các lớp đã đăng ký thí điểm" />
-        <Toggle checked={t3} onChange={setT3} label="Thông báo cho giảng viên" desc="Gửi tóm tắt thay đổi hằng tuần" />
-      </Card>
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        <Field label="Mô hình AI"><Select options={['EduSmart Reasoning v3 (khuyến nghị)', 'EduSmart Lite v2', 'Quy tắc cố định']} /></Field>
-        <Field label="Chu kỳ cập nhật"><Select options={['Hằng ngày · 02:00', 'Hằng tuần · Chủ nhật', 'Thủ công']} /></Field>
-      </div>
-      <ActionBar note="Thay đổi lần cuối bởi ThS. Lê Minh Châu"><Button>Khôi phục mặc định</Button><Button variant="primary" icon="Save" onClick={() => toast('Đã lưu cấu hình')}>Lưu cấu hình</Button></ActionBar>
-    </>
-  );
-}
-
-function FormScreen({ ctx, mode }) {
-  const toast = useToast();
-  const row = makeRows(ctx.entity, ctx.seed, 1)[0];
-  const r = rng(ctx.seed);
-  return (
-    <>
-      {mode === 'edit' && (
-        <div className="mb-5 flex items-center gap-3 rounded-2xl bg-sun-50 p-4 ring-1 ring-sun-100 text-sm text-sun-700">
-          <Icon name="Info" size={18} />Bạn đang chỉnh sửa giá trị do hệ thống AI đề xuất. Thay đổi sẽ được ghi vào lịch sử.
-        </div>
-      )}
-      <div className="grid gap-4">
-        <Field label={mode === 'create' ? 'Tên mục mới' : 'Tiêu đề'}><Input defaultValue={mode === 'create' ? '' : row.title} placeholder="Nhập tiêu đề…" /></Field>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Chủ đề"><Select options={TOPICS} /></Field>
-          <Field label="Áp dụng cho"><Select options={['Cá nhân tôi', ...CLASSES.slice(0, 3), 'Toàn khoa']} /></Field>
-        </div>
-        {mode === 'edit' && (
-          <Card className="p-4">
-            <p className="mb-3 text-[13px] font-semibold text-ink-700">Giá trị đề xuất → Giá trị mới</p>
-            <div className="flex items-center gap-3">
-              <div className="flex-1 rounded-xl bg-ink-50 p-3"><p className="text-xs text-ink-500">AI đề xuất</p><p className="font-bold text-ink-700 line-through decoration-ink-400">{r.int(14, 18)} tín chỉ / kỳ</p></div>
-              <Icon name="ArrowRight" className="text-ink-400" />
-              <div className="flex-1 rounded-xl bg-brand-50 p-3 ring-1 ring-brand-200"><p className="text-xs text-brand-700">Điều chỉnh</p><p className="font-bold text-brand-800">{r.int(19, 22)} tín chỉ / kỳ</p></div>
-            </div>
-          </Card>
-        )}
-        <Field label="Mô tả / lý do" hint="Tối đa 500 ký tự"><Textarea defaultValue={mode === 'create' ? '' : ctx.uc.overview} /></Field>
-        <Field label="Thẻ"><div className="flex flex-wrap gap-2">{TOPICS.slice(0, 4).map((t, i) => <Chip key={t} active={i < 2}>{t}</Chip>)}<Chip icon="Plus">Thêm thẻ</Chip></div></Field>
-      </div>
-      <ActionBar><Button>Huỷ</Button><Button variant="primary" icon={mode === 'create' ? 'Plus' : 'Save'} onClick={() => toast(mode === 'create' ? 'Đã tạo thành công' : 'Đã lưu thay đổi')}>{mode === 'create' ? 'Tạo mới' : 'Lưu thay đổi'}</Button></ActionBar>
-    </>
-  );
-}
-
-function DeleteScreen({ ctx }) {
-  const toast = useToast();
-  const rows = useMemo(() => makeRows(ctx.entity, ctx.seed, 5), [ctx]);
-  const [sel, setSel] = useState([rows[1]?.id + rows[1]?.title]);
-  const [items, setItems] = useState(rows);
-  const key = (r) => r.id + r.title;
-  return (
-    <>
-      <p className="mb-3 text-sm text-ink-600">Chọn các mục không còn phù hợp. Mục đã xoá được chuyển vào <b>Thùng rác</b> và có thể khôi phục trong 30 ngày.</p>
-      {items.length === 0 ? <EmptyState icon="Inbox" title="Không còn mục nào" desc="Danh sách đã được dọn sạch." /> : (
-        <div className="space-y-1">{items.map((r) => <RowItem key={key(r)} row={r} entity={ctx.entity} selectable selected={sel.includes(key(r))} onSelect={() => setSel((s) => s.includes(key(r)) ? s.filter((x) => x !== key(r)) : [...s, key(r)])} />)}</div>
-      )}
-      {sel.length > 0 && (
-        <div className="mt-5 flex gap-3 rounded-2xl bg-red-50 p-4 text-sm text-red-700 ring-1 ring-red-100 animate-fade-in">
-          <Icon name="TriangleAlert" size={18} className="shrink-0" />Bạn sắp xoá <b>{sel.length}</b> mục. Người dùng liên quan sẽ không còn thấy các mục này.
-        </div>
-      )}
-      <ActionBar><Button onClick={() => setSel([])}>Bỏ chọn</Button><Button variant="danger" icon="Trash2" disabled={!sel.length} onClick={() => { setItems((x) => x.filter((r) => !sel.includes(key(r)))); toast(`Đã xoá ${sel.length} mục`, 'danger'); setSel([]); }}>Xoá {sel.length || ''} mục</Button></ActionBar>
-    </>
-  );
-}
-
-function SendScreen({ ctx }) {
-  const toast = useToast();
-  const r = rng(ctx.seed);
-  const [to, setTo] = useState([r.pick(LECTURERS), 'Phòng Đào tạo']);
-  const options = ['Phòng Đào tạo', 'Phòng Công tác sinh viên', 'Ban Chủ nhiệm khoa', ...LECTURERS.slice(0, 3), 'Lớp ' + CLASSES[0]];
-  return (
-    <>
-      <Field label="Người nhận">
-        <div className="flex min-h-11 flex-wrap items-center gap-1.5 rounded-xl p-2 ring-1 ring-ink-200">
-          {to.map((t) => <Badge key={t} tone="brand">{t}<button onClick={() => setTo((x) => x.filter((y) => y !== t))} aria-label={`Bỏ ${t}`}><Icon name="X" size={12} /></button></Badge>)}
-          <span className="px-1 text-sm text-ink-400">Thêm người nhận…</span>
-        </div>
-      </Field>
-      <div className="mt-2 flex flex-wrap gap-1.5">{options.filter((o) => !to.includes(o)).slice(0, 5).map((o) => <Chip key={o} icon="Plus" onClick={() => setTo((x) => [...x, o])}>{o}</Chip>)}</div>
-      <div className="mt-5 grid gap-4">
-        <Field label="Tiêu đề"><Input defaultValue={`[EduSmart] ${ctx.uc.name}`} /></Field>
-        <Field label="Nội dung"><Textarea rows={5} defaultValue={`Kính gửi Thầy/Cô,\n\nHệ thống gửi kèm kết quả “${ctx.uc.name.toLowerCase()}” của kỳ học hiện tại để Thầy/Cô xem xét.\n\nTrân trọng.`} /></Field>
-      </div>
-      <Card className="mt-4 flex items-center gap-3 p-3.5">
-        <span className="grid h-9 w-9 place-items-center rounded-xl bg-mint-50 text-mint-700"><Icon name="FileSpreadsheet" size={17} /></span>
-        <div className="flex-1"><p className="text-sm font-semibold">bao_cao_hk1_2026.xlsx</p><p className="text-xs text-ink-500">248 KB · tự động đính kèm</p></div>
-        <Badge tone="mint">Đã đính kèm</Badge>
-      </Card>
-      <ActionBar note="Có thể hẹn giờ gửi"><Button icon="Clock">Hẹn giờ</Button><Button variant="primary" icon="Send" onClick={() => toast(`Đã gửi đến ${to.length} người nhận`)}>Gửi</Button></ActionBar>
-    </>
-  );
-}
-
-function SubmitScreen({ ctx }) {
-  const toast = useToast();
-  const [files, setFiles] = useState([{ n: 'bai_tap_tuan_6.py', s: '4,2 KB', p: 100 }]);
-  const [drag, setDrag] = useState(false);
-  const add = () => { const f = { n: `tai_lieu_bo_sung_${files.length + 1}.pdf`, s: '1,3 MB', p: 0 }; setFiles((x) => [...x, f]); let p = 0; const t = setInterval(() => { p += 20; setFiles((x) => x.map((y) => y.n === f.n ? { ...y, p: Math.min(p, 100) } : y)); if (p >= 100) clearInterval(t); }, 150); };
-  return (
-    <>
-      <Card className="flex items-center justify-between p-4">
-        <div><p className="font-bold text-ink-900">{COURSES[6][1]} · Bài tập tuần 6</p><p className="text-xs text-ink-500">Hạn nộp: 23:59 · 07/12/2026</p></div>
-        <Badge tone="sun" icon="Clock">Còn 3 ngày</Badge>
-      </Card>
-      <button onClick={add} onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={(e) => { e.preventDefault(); setDrag(false); add(); }}
-        className={cx('mt-4 flex w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-10 transition', drag ? 'border-brand-500 bg-brand-50' : 'border-ink-300 hover:border-brand-400 hover:bg-brand-50/40')}>
-        <span className="grid h-12 w-12 place-items-center rounded-2xl bg-brand-100 text-brand-700"><Icon name="Upload" size={22} /></span>
-        <p className="mt-3 font-semibold text-ink-900">Kéo thả file vào đây hoặc <span className="text-brand-700">chọn từ máy</span></p>
-        <p className="text-xs text-ink-500">Hỗ trợ .py, .sql, .zip, .pdf, .docx · tối đa 50 MB</p>
-      </button>
-      <div className="mt-4 space-y-2">
-        {files.map((f) => (
-          <Card key={f.n} className="flex items-center gap-3 p-3">
-            <Icon name="FileText" size={18} className="text-ink-500" />
-            <div className="flex-1"><div className="flex justify-between text-sm"><span className="font-semibold">{f.n}</span><span className="text-xs text-ink-500">{f.s}</span></div><Progress value={f.p} tone={f.p === 100 ? 'mint' : 'brand'} className="mt-1.5 h-1.5" /></div>
-            {f.p === 100 && <Icon name="CircleCheck" size={18} className="text-mint-600" />}
-          </Card>
-        ))}
-      </div>
-      <ActionBar note="Hệ thống sẽ tự chấm và trả kết quả trong ~1 phút"><Button variant="primary" icon="Send" onClick={() => toast('Nộp bài thành công')}>Nộp bài</Button></ActionBar>
-    </>
-  );
-}
-
-function OpenScreen({ ctx }) {
-  const row = makeRows(ctx.entity === 'student' ? 'doc' : ctx.entity, ctx.seed, 1)[0];
-  const [zoom, setZoom] = useState(100);
-  const isMedia = /video|mooc/i.test(row.kind || '') || /video|mooc|liên kết/i.test(ctx.tx);
-  return (
-    <>
-      <div className="flex items-center justify-between rounded-xl bg-ink-900 px-3 py-2 text-white">
-        <p className="truncate text-sm font-semibold">{row.title}</p>
-        <div className="flex items-center gap-1">
-          <button onClick={() => setZoom((z) => Math.max(60, z - 10))} className="grid h-8 w-8 place-items-center rounded-lg hover:bg-white/10" aria-label="Thu nhỏ"><Icon name="ZoomOut" size={16} /></button>
-          <span className="w-11 text-center text-xs">{zoom}%</span>
-          <button onClick={() => setZoom((z) => Math.min(160, z + 10))} className="grid h-8 w-8 place-items-center rounded-lg hover:bg-white/10" aria-label="Phóng to"><Icon name="ZoomIn" size={16} /></button>
-        </div>
-      </div>
-      {isMedia ? (
-        <div className="relative mt-3 aspect-video overflow-hidden rounded-2xl grain-photo">
-          <div className="absolute inset-0 grid place-items-center"><span className="grid h-16 w-16 place-items-center rounded-full bg-white/95 text-brand-700 "><Icon name="Play" size={28} /></span></div>
-          <div className="absolute inset-x-4 bottom-4"><div className="h-1.5 rounded-full bg-white/30"><div className="h-full w-1/3 rounded-full bg-white" /></div><p className="mt-1.5 text-xs text-white/90">12:04 / 38:20 · Chương 2</p></div>
-        </div>
-      ) : (
-        <div className="mt-3 rounded-2xl bg-ink-100 p-4 sm:p-6">
-          <div className="mx-auto max-w-md rounded-lg bg-white p-7  origin-top transition-transform" style={{ transform: `scale(${zoom / 100})` }}>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-brand-700">Chương 2</p>
-            <p className="mt-1 text-lg font-bold leading-snug">{row.title}</p>
-            <div className="mt-4 space-y-2">{Array.from({ length: 9 }, (_, i) => <div key={i} className="h-2 rounded bg-ink-200" style={{ width: `${70 + ((i * 37) % 30)}%` }} />)}</div>
-            <div className="mt-4 rounded-lg bg-sun-50 p-3 text-xs text-sun-700">Đoạn được đánh dấu: định nghĩa và ví dụ minh hoạ</div>
-            <div className="mt-4 space-y-2">{Array.from({ length: 6 }, (_, i) => <div key={i} className="h-2 rounded bg-ink-200" style={{ width: `${60 + ((i * 53) % 40)}%` }} />)}</div>
-          </div>
-        </div>
-      )}
-      <div className="mt-4 grid grid-cols-3 gap-3 text-center">
-        {[['Trang', '42/318'], ['Đã đọc', '13%'], ['Ghi chú', '5']].map(([k, v]) => <Card key={k} className="p-3"><p className="text-xs text-ink-500">{k}</p><p className="font-bold">{v}</p></Card>)}
-      </div>
-      <ActionBar><Button icon="BookMarked">Đánh dấu</Button><Button variant="dark" icon="ExternalLink">Mở toàn màn hình</Button></ActionBar>
-    </>
-  );
-}
-
-function SaveScreen({ ctx }) {
-  const toast = useToast();
-  const folders = ctx.entity === 'question' ? ['Ngân hàng câu hỏi · Kinh tế vi mô', 'Ngân hàng đề · Giữa kỳ', 'Câu hỏi luyện tập'] : ['Kế hoạch học tập HK2', 'Tài liệu ôn thi', 'Đọc sau', 'Chia sẻ với nhóm'];
-  const [f, setF] = useState(folders[0]);
-  return (
-    <>
-      <Card className="p-4"><RowItem row={makeRows(ctx.entity, ctx.seed, 1)[0]} entity={ctx.entity} right={<span />} /></Card>
-      <SectionTitle>Lưu vào</SectionTitle>
-      <div className="space-y-2">
-        {folders.map((x) => (
-          <button key={x} onClick={() => setF(x)} className={cx('flex w-full items-center gap-3 rounded-xl p-3.5 text-left ring-1 transition', f === x ? 'ring-2 ring-brand-500 bg-brand-50/50' : 'ring-ink-200 hover:bg-ink-50')}>
-            <Icon name="Folder" size={18} className={f === x ? 'text-brand-600' : 'text-ink-400'} /><span className="flex-1 text-sm font-semibold">{x}</span>{f === x && <Icon name="CircleCheck" size={18} className="text-brand-600" />}
-          </button>
-        ))}
-        <button className="flex w-full items-center gap-3 rounded-xl p-3.5 text-sm font-semibold text-brand-700 ring-1 ring-dashed ring-brand-300 hover:bg-brand-50"><Icon name="Plus" size={18} />Tạo thư mục mới</button>
-      </div>
-      <ActionBar><Button variant="primary" icon="Save" onClick={() => toast(`Đã lưu vào “${f}”`)}>Lưu</Button></ActionBar>
-    </>
-  );
-}
-
-function PickScreen({ ctx }) {
-  const rows = useMemo(() => makeRows(ctx.entity === 'student' ? 'course' : ctx.entity, ctx.seed, 6), [ctx]);
-  const [sel, setSel] = useState([0]);
-  const [step] = useState(1);
-  return (
-    <>
-      <div className="mb-5 flex items-center gap-2 text-[13px] font-semibold">
-        {['Chọn nguồn', 'Thiết lập', 'Xem trước'].map((s, i) => (
-          <React.Fragment key={s}><span className={cx('flex items-center gap-1.5', i < step ? 'text-brand-700' : 'text-ink-400')}><span className={cx('grid h-6 w-6 place-items-center rounded-full text-xs', i < step ? 'bg-brand-600 text-white' : 'bg-ink-100')}>{i + 1}</span>{s}</span>{i < 2 && <span className="h-px flex-1 bg-ink-200" />}</React.Fragment>
-        ))}
-      </div>
-      <div className="grid gap-3 sm:grid-cols-2">
-        {rows.map((r, i) => (
-          <button key={r.id + i} onClick={() => setSel((s) => s.includes(i) ? s.filter((x) => x !== i) : [...s, i])} className={cx('relative rounded-2xl p-4 text-left ring-1 transition-all', sel.includes(i) ? 'ring-2 ring-brand-500 bg-brand-50/40' : 'ring-ink-200 hover:ring-ink-300 bg-white')}>
-            {sel.includes(i) && <span className="absolute right-3 top-3 grid h-6 w-6 place-items-center rounded-full bg-brand-600 text-white"><Icon name="Check" size={14} /></span>}
-            <p className="pr-7 font-semibold leading-snug text-ink-900 line-clamp-2">{r.title}</p>
-            <p className="mt-1 text-xs text-ink-500">{r.sub}</p>
-            <div className="mt-2 flex gap-1.5">{r.cells.map((c) => <Badge key={c}>{c}</Badge>)}</div>
-          </button>
-        ))}
-      </div>
-      <ActionBar note={`Đã chọn ${sel.length} mục`}><Button>Huỷ</Button><Button variant="primary" iconRight="ArrowRight" disabled={!sel.length}>Tiếp tục</Button></ActionBar>
-    </>
-  );
-}
-
-function ChatScreen({ ctx }) {
-  const [msgs, setMsgs] = useState(() => [
-    { me: true, t: 'Thặng dư tiêu dùng là gì và tính như thế nào ạ?' },
-    { me: false, t: 'Thặng dư tiêu dùng là phần chênh lệch giữa mức giá người mua sẵn sàng trả và mức giá thực tế. Trên đồ thị, đó là diện tích tam giác nằm dưới đường cầu và trên đường giá.', cite: ['Giáo trình Kinh tế vi mô — tr. 112', 'Bài giảng tuần 4'] },
-  ]);
-  const [v, setV] = useState('');
-  const [typing, setTyping] = useState(false);
-  const send = () => {
-    if (!v.trim()) return;
-    setMsgs((m) => [...m, { me: true, t: v }]); setV(''); setTyping(true);
-    setTimeout(() => { setTyping(false); setMsgs((m) => [...m, { me: false, t: 'Câu hỏi hay! Mình đã tìm thấy 3 tài liệu liên quan trong thư viện. Bạn muốn mình tóm tắt nội dung chính hay đưa ra ví dụ bài tập?', cite: ['Thư viện số — 3 kết quả'] }]); }, 1100);
-  };
-  return (
-    <div className="flex h-full flex-col">
-      <div className="flex-1 space-y-4">
-        {msgs.map((m, i) => (
-          <div key={i} className={cx('flex gap-2.5 animate-fade-up', m.me && 'flex-row-reverse')}>
-            {m.me ? <Avatar text={CURRENT_USER.initials} size={32} /> : <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-iris-500 text-white"><Icon name="Bot" size={16} /></span>}
-            <div className={cx('max-w-[80%] px-4 py-3 text-sm leading-relaxed', m.me ? 'rounded-tr-md bg-brand-600 text-white' : 'rounded-[3px] bg-white ring-1 ring-ink-200 text-ink-800')}>
-              {m.t}
-              {m.cite && <div className="mt-2 flex flex-wrap gap-1.5">{m.cite.map((c) => <span key={c} className="inline-flex items-center gap-1 rounded-lg bg-iris-50 px-2 py-0.5 text-xs font-medium text-iris-700"><Icon name="BookOpen" size={11} />{c}</span>)}</div>}
-            </div>
-          </div>
-        ))}
-        {typing && <div className="flex gap-1.5 pl-11">{[0, 1, 2].map((i) => <span key={i} className="h-2 w-2 animate-bounce rounded-full bg-ink-300" style={{ animationDelay: `${i * 120}ms` }} />)}</div>}
-      </div>
-      <div className="mt-4 flex flex-wrap gap-1.5">{['Cho mình ví dụ', 'Tóm tắt ngắn gọn', 'Gợi ý bài tập'].map((s) => <Chip key={s} onClick={() => setV(s)}>{s}</Chip>)}</div>
-      <ActionBar>
-        <div className="flex w-full items-center gap-2">
-          <input value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send()} placeholder="Hỏi bất cứ điều gì về bài học…" className="h-11 flex-1 rounded-xl bg-ink-50 px-4 text-sm ring-1 ring-inset ring-ink-200 focus:outline-none focus:ring-2 focus:ring-brand-500" aria-label="Nhập câu hỏi" />
-          <Button variant="primary" icon="Send" onClick={send} aria-label="Gửi câu hỏi" />
-        </div>
-      </ActionBar>
     </div>
   );
 }
 
-function GradeScreen({ ctx }) {
-  const toast = useToast();
-  const r = rng(ctx.seed);
-  const tests = Array.from({ length: 8 }, (_, i) => ({ n: `Test #${i + 1}`, ok: r.next() > 0.2, ms: r.int(8, 120) }));
-  const pass = tests.filter((t) => t.ok).length;
-  const name = personName(r);
-  return (
-    <>
-      <div className="flex items-center gap-3"><Avatar text={initials(name)} size={40} /><div><p className="font-bold">{name}</p><p className="text-xs text-ink-500">Bài 3 — Hàm & đệ quy · nộp {dateStr(r, 3)} {timeStr(r)}</p></div>
-        <div className="ml-auto text-right"><p className="text-3xl font-extrabold text-mint-700">{(pass / 8 * 10).toFixed(1)}</p><p className="text-xs text-ink-500">điểm tự động</p></div></div>
-      <pre className="mt-4 overflow-x-auto rounded-[3px] bg-ink-900 p-4 text-[13px] leading-relaxed text-ink-100"><code>{`def fibonacci(n: int) -> int:
-    """Trả về số Fibonacci thứ n."""
-    if n < 2:
-        return n
-    return fibonacci(n - 1) + fibonacci(n - 2)
+/** Giá trị minh hoạ cho một thành phần được nêu trong câu kết quả. */
+function factValue(facet, row, r) {
+  const f = facet.toLowerCase();
+  if (/tỷ lệ|xác suất|mức độ|độ tin cậy|độ liên quan|điểm phù hợp|tiến độ|mức đạt|mức năng lực|trùng/.test(f)) return { pct: r.int(58, 96) };
+  if (/độ khó/.test(f)) return { text: 'Dễ 40% · Trung bình 40% · Khó 20%' };
+  if (/điểm/.test(f)) return { text: `${r.int(6, 9)},${r.int(0, 9)} / 10` };
+  if (/số lượng/.test(f)) return { text: `${r.int(120, 480)}` };
+  if (/số lượng|số tín chỉ|số học phần|số câu|test case|số liệu/.test(f)) return { text: `${r.int(4, 30)}` };
+  if (/thời gian|mốc|thời điểm/.test(f)) return { text: `${String(r.int(7, 21)).padStart(2, '0')}:${String(r.int(0, 59)).padStart(2, '0')} · 03/12/2026` };
+  if (/trạng thái/.test(f)) return { badge: 'Đang áp dụng' };
+  if (/từ khóa/.test(f)) return { text: 'độ co giãn, giá, lượng cầu' };
+  if (/chủ đề|lĩnh vực/.test(f)) return { text: 'Kinh tế học · Cung – cầu và độ co giãn' };
+  if (/kết quả học tập/.test(f)) return { text: 'Điểm TB 3,12/4 · 38 tín chỉ tích lũy' };
+  if (/chương trình đào tạo/.test(f)) return { text: 'Quản trị kinh doanh — khóa 2025' };
+  if (/định hướng/.test(f)) return { text: 'Phân tích kinh doanh' };
+  if (/đáp án/.test(f)) return { text: 'Đáp án mẫu 4 ý · thang điểm 10' };
+  if (/phạm vi|bài học|phần đề cương/.test(f)) return { text: 'Kinh tế vi mô · Bài 3 – Bài 5' };
+  if (/nguồn|trích dẫn|văn bản|điều khoản|quy định/.test(f)) return { text: 'Giáo trình Kinh tế vi mô — tr. 87' };
+  if (/khung chương trình/.test(f)) return { text: '15 tuần · 3 tín chỉ · 4 chuẩn đầu ra' };
+  return { text: row.sub || row.title };
+}
 
-print([fibonacci(i) for i in range(10)])`}</code></pre>
-      <SectionTitle right={<Badge tone="mint">{pass}/8 đạt</Badge>}>Kết quả test</SectionTitle>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {tests.map((t) => (
-          <div key={t.n} className={cx('rounded-xl p-2.5 text-sm ring-1', t.ok ? 'bg-mint-50 ring-mint-100 text-mint-700' : 'bg-red-50 ring-red-100 text-red-700')}>
-            <div className="flex items-center gap-1.5 font-semibold"><Icon name={t.ok ? 'CircleCheck' : 'CircleX'} size={15} />{t.n}</div><p className="text-xs opacity-80">{t.ms} ms</p>
-          </div>
-        ))}
-      </div>
-      <div className="mt-4"><AiNote>Code đúng logic nhưng độ phức tạp O(2ⁿ) khiến test lớn bị quá thời gian. Gợi ý: dùng ghi nhớ (memoization) hoặc vòng lặp.</AiNote></div>
-      <ActionBar><Button icon="Pencil">Điều chỉnh điểm</Button><Button variant="success" icon="Check" onClick={() => toast('Đã xác nhận điểm')}>Xác nhận điểm</Button></ActionBar>
-    </>
+function DetailBlock({ uc, tx, row, updated }) {
+  const r = rng(`${uc.stt}|${tx.ti}|d`);
+  const facets = facetsOf(tx.result);
+  return (
+    <div className="space-y-4">
+      <ItemCard row={row} note={updated} />
+      <Card className="rounded-[4px] p-5">
+        {facets.length > 1 && <p className="text-[13px] font-semibold text-brand-700">{headingOf(tx.result)}</p>}
+        <dl className={cx('divide-y divide-ink-100', facets.length > 1 && 'mt-2')}>
+          {facets.map((f) => {
+            const v = factValue(f, row, r);
+            return (
+              <div key={f} className="py-2.5">
+                <div className="flex items-baseline justify-between gap-4 text-[13.5px]">
+                  <dt className="font-medium text-ink-700">{f}</dt>
+                  <dd className="text-right font-bold text-ink-900">{v.pct != null ? `${v.pct}%` : v.badge ? <Badge tone="mint">{v.badge}</Badge> : v.text}</dd>
+                </div>
+                {v.pct != null && <Progress value={v.pct} className="mt-1.5" />}
+              </div>
+            );
+          })}
+        </dl>
+      </Card>
+    </div>
   );
 }
 
-export const SCREENS = {
-  list: ListScreen, detail: DetailScreen, history: HistoryScreen, report: ReportScreen, track: TrackScreen, compare: CompareScreen,
-  filter: FilterScreen, search: SearchScreen, export: ExportScreen, rate: RateScreen, approve: ApproveScreen, config: ConfigScreen,
-  delete: DeleteScreen, submit: SubmitScreen, send: SendScreen, open: OpenScreen, save: SaveScreen, pick: PickScreen,
-  create: (p) => <FormScreen {...p} mode="create" />, edit: (p) => <FormScreen {...p} mode="edit" />, chat: ChatScreen, grade: GradeScreen,
-};
+/** Kết quả sau khi lưu biểu mẫu: hiển thị giá trị mới vừa lưu. */
+function UpdatedBlock({ uc, tx, row, vals }) {
+  return (
+    <div className="space-y-4">
+      <ItemCard row={row} note="Đã cập nhật lúc 08:15 hôm nay" />
+      <Card className="rounded-[4px] p-5">
+        <div className="flex items-center justify-between gap-3"><p className="text-[13px] font-semibold text-brand-700">{headingOf(tx.result)}</p><Badge tone="mint" icon="Check">Đã cập nhật</Badge></div>
+        <dl className="mt-2 divide-y divide-ink-100">
+          {formSummary(uc, tx, vals).map(([k, v]) => <div key={k} className="flex justify-between gap-4 py-2.5 text-[13.5px]"><dt className="shrink-0 text-ink-600">{k}</dt><dd className="text-right font-semibold text-ink-900">{v}</dd></div>)}
+        </dl>
+      </Card>
+    </div>
+  );
+}
+
+function ChartBlock({ uc, tx, compare, type = 'Cột' }) {
+  const series = makeSeries(`${uc.stt}|${tx.ti}`, 10, 30, 100);
+  const other = makeSeries(`${uc.stt}|${tx.ti}|b`, 10, 30, 100);
+  const facets = facetsOf(tx.result);
+  const r = rng(`${uc.stt}|${tx.ti}|k`);
+  const kpis = sampleSpec(uc).m[1] === 'fixed' ? sampleRows(uc, 3).map((x) => [x.title, x.value]) : [['Trung bình', `${r.int(62, 88)}%`], ['Cao nhất', `${r.int(89, 99)}%`], ['So với kỳ trước', `+${r.int(2, 12)}%`]];
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-3 gap-3">
+        {kpis.map(([k, v]) => <Card key={k} className="rounded-[4px] p-3.5"><p className="truncate text-[12px] text-ink-500">{k}</p><p className="mt-0.5 text-[22px] font-extrabold text-ink-900">{v}</p></Card>)}
+      </div>
+      <Card className="rounded-[4px] p-5">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <p className="text-[14px] font-bold text-ink-900">{facets[0] || headingOf(tx.result)}</p>
+          <Badge tone="ink" icon="ChartColumn">Biểu đồ {type.toLowerCase()}</Badge>
+        </div>
+        {compare ? (
+          <div className="space-y-3">
+            {WEEK_LABELS.slice(0, 5).map((w, i) => (
+              <div key={w} className="grid grid-cols-[48px_1fr_40px] items-center gap-3 text-[12.5px]">
+                <span className="text-ink-500">Tuần {i + 1}</span>
+                <div className="space-y-1"><Progress value={series[i]} /><Progress value={other[i]} tone="sun" /></div>
+                <b className="text-right text-ink-800">{series[i]}%</b>
+              </div>
+            ))}
+            <div className="flex gap-4 pt-1 text-[12px] text-ink-600"><span className="flex items-center gap-1.5"><span className="h-2 w-4 bg-brand-600" />{compare[0]}</span><span className="flex items-center gap-1.5"><span className="h-2 w-4 bg-sun-500" />{compare[1]}</span></div>
+          </div>
+        ) : type === 'Đường' ? (
+          <svg viewBox="0 0 400 140" className="h-40 w-full" aria-label="Biểu đồ đường">
+            <polyline fill="none" stroke="var(--color-brand-600)" strokeWidth="2.5" points={series.map((v, i) => `${i * 44 + 4},${136 - v * 1.25}`).join(' ')} />
+            {series.map((v, i) => <circle key={i} cx={i * 44 + 4} cy={136 - v * 1.25} r="3.5" fill="var(--color-brand-600)" />)}
+          </svg>
+        ) : <BarChart values={series} labels={WEEK_LABELS} height={170} />}
+      </Card>
+    </div>
+  );
+}
+
+function ReaderBlock({ row }) {
+  return (
+    <div>
+      <div className="flex items-center justify-between rounded-t-[4px] bg-ink-900 px-4 py-2.5 text-white">
+        <p className="truncate text-[13.5px] font-semibold">{row.title}</p>
+        <span className="text-[12px] text-white/70">Trang 12 / 86</span>
+      </div>
+      <div className="rounded-b-[4px] bg-ink-100 p-5">
+        <div className="mx-auto max-w-md bg-white p-7 shadow-soft">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-brand-700">{row.sub.split(' · ')[0]}</p>
+          <p className="mt-1 text-[17px] font-bold leading-snug">{row.title}</p>
+          <div className="mt-4 space-y-2">{Array.from({ length: 7 }, (_, i) => <div key={i} className="h-2 rounded bg-ink-200" style={{ width: `${70 + ((i * 37) % 30)}%` }} />)}</div>
+          <div className="mt-4 border-l-[3px] border-sun-500 bg-sun-50 p-3 text-[12.5px] text-sun-700">Đoạn đang xem: định nghĩa và ví dụ minh họa</div>
+          <div className="mt-4 space-y-2">{Array.from({ length: 5 }, (_, i) => <div key={i} className="h-2 rounded bg-ink-200" style={{ width: `${60 + ((i * 53) % 40)}%` }} />)}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AnswerBlock({ uc, tx, role }) {
+  const ans = answerOf(uc, tx);
+  const me = ROLE[role];
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-row-reverse gap-2.5">
+        <Avatar text={me.initials} size={32} />
+        <div className="max-w-[80%] rounded-[4px] bg-brand-600 px-4 py-3 text-[14px] leading-relaxed text-white">{ans.q}</div>
+      </div>
+      <div className="flex gap-2.5 animate-fade-up">
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-iris-600 text-white"><Icon name="Bot" size={16} /></span>
+        <div className="max-w-[85%] rounded-[4px] bg-white px-4 py-3 text-[14px] leading-relaxed text-ink-800 ring-1 ring-ink-200">
+          {ans.a}
+          <div className="mt-2.5 flex flex-wrap gap-1.5">{ans.cite.map((c) => <span key={c} className="inline-flex items-center gap-1 rounded-[3px] bg-iris-50 px-2 py-0.5 text-[12px] font-medium text-iris-700"><Icon name="BookOpen" size={11} />{c}</span>)}</div>
+        </div>
+      </div>
+      {ans.rel && <div className="flex flex-wrap items-center gap-2 pl-10"><span className="text-[12.5px] text-ink-500">Câu hỏi liên quan:</span>{ans.rel.map((x) => <Chip key={x}>{x}</Chip>)}</div>}
+    </div>
+  );
+}
+
+function DownloadBlock({ uc, tx }) {
+  const rows = sampleRows(uc, 5);
+  const { label } = sampleSpec(uc);
+  const csv = `\uFEFFĐối tượng,Mô tả,${label}\n${rows.map((r) => [r.title, r.sub, r.value].map((v) => `"${v}"`).join(',')).join('\n')}`;
+  const href = `data:text/csv;charset=utf-8,${encodeURIComponent(csv)}`;
+  const name = `${fileSlug(objectOf(tx.action))}_06122026.csv`;
+  return (
+    <Card className="flex items-center gap-3 rounded-[4px] p-4">
+      <span className="grid h-11 w-11 place-items-center rounded-[4px] bg-mint-50 text-mint-700"><Icon name="FileSpreadsheet" size={20} /></span>
+      <div className="min-w-0 flex-1"><p className="truncate text-[14px] font-bold text-ink-900">{name}</p><p className="text-[12.5px] text-ink-500">{rows.length} dòng · tạo lúc 08:15 hôm nay</p></div>
+      <a href={href} download={name} className="inline-flex h-9 items-center gap-1.5 rounded-[3px] bg-mint-600 px-3.5 text-[13px] font-semibold text-white hover:bg-mint-700"><Icon name="Download" size={15} />Tải về</a>
+    </Card>
+  );
+}
+
+function ConfigBlock({ items }) {
+  return (
+    <Card className="rounded-[4px] p-5">
+      <div className="flex items-center justify-between"><p className="text-[14px] font-bold text-ink-900">Cấu hình đang áp dụng</p><Badge tone="mint" icon="Check">Đang áp dụng</Badge></div>
+      <dl className="mt-3 divide-y divide-ink-100">
+        {items.map(([k, v]) => <div key={k} className="flex justify-between gap-4 py-2.5 text-[13.5px]"><dt className="text-ink-600">{k}</dt><dd className="font-bold text-ink-900">{v}</dd></div>)}
+      </dl>
+      <p className="mt-2 text-[12px] text-ink-500">Cập nhật lúc 08:15 hôm nay</p>
+    </Card>
+  );
+}
+
+function HistoryBlock({ uc, rows }) {
+  const r = rng(`${uc.stt}|h`);
+  return (
+    <ol className="relative ml-3 border-l-2 border-ink-100">
+      {rows.map((row, i) => (
+        <li key={row.title} className="relative mb-4 ml-6 animate-fade-up" style={{ animationDelay: `${i * 40}ms` }}>
+          <span className="absolute -left-[33px] top-0.5 grid h-5 w-5 place-items-center rounded-full bg-brand-100 text-brand-700 ring-4 ring-white"><Icon name="Clock" size={11} /></span>
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0"><p className="text-[14px] font-semibold text-ink-900">{row.title}</p><p className="text-[12px] text-ink-500">{String(r.int(1, 28)).padStart(2, '0')}/{String(12 - Math.min(i, 3)).padStart(2, '0')}/2026 · {row.sub}</p></div>
+            <Value row={row} />
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/* ================= Đầu vào theo loại thao tác ================= */
+const FILTER_OPTIONS = [
+  [/kỳ học/, ['HK2 2026–2027', 'HK1 2026–2027', 'HK2 2025–2026']],
+  [/kỹ năng/, ['Phân tích dữ liệu', 'Viết học thuật', 'Tư duy phản biện']],
+  [/trình độ/, ['Cơ bản', 'Trung bình', 'Nâng cao']],
+  [/khoảng thời gian/, ['7 ngày', '30 ngày', 'Học kỳ này']],
+  [/theo lớp/, ['KTE101 nhóm 02', 'KTE101 nhóm 05', 'STA202 nhóm 01']],
+  [/độ tin cậy thấp/, ['Độ tin cậy dưới 70%', 'Dưới 80%']],
+  [/cần chú ý/, ['Chuyên cần dưới 80%', 'Điểm TB dưới 2,0', 'Rèn luyện dưới 65']],
+  [/mức|ưu tiên/, ['Cao', 'Trung bình', 'Thấp']],
+  [/buổi học/, ['Buổi 12 — 03/12', 'Buổi 11 — 01/12', 'Buổi 10 — 28/11']],
+  [/định dạng/, ['Video', 'Bài giảng mở', 'Mô phỏng']],
+  [/loại tài liệu/, ['Sách', 'Bài báo', 'Giáo trình']],
+  [/loại tài nguyên/, ['Sách', 'Tài liệu số', 'Video']],
+  [/ngôn ngữ/, ['Tiếng Việt', 'English']],
+  [/chương/, ['Chương 4', 'Chương 3', 'Chương 5']],
+  [/chương trình đào tạo/, ['Quản trị kinh doanh', 'Kinh tế', 'Luật']],
+  [/nhóm người dùng/, ['Sinh viên', 'Giảng viên', 'Học viên sau đại học']],
+  [/nguồn/, ['Hệ thống quản lý thư viện', 'Cổng đào tạo', 'Kho tài liệu số']],
+  [/môn học/, ['Kinh tế vi mô', 'Thống kê ứng dụng', 'Marketing căn bản']],
+  [/giai đoạn/, ['Tuần 5–8', 'Tuần 1–4', 'Tuần 9–12']],
+  [/chủ đề|lĩnh vực|sở thích/, ['Kinh tế học', 'Giới & Phát triển', 'Quản trị']],
+  [/điểm liên quan/, ['Từ 80% trở lên', '60–80%']],
+  [/ngày xuất bản/, ['Mới nhất trước', 'Cũ nhất trước']],
+  [/nhóm kỹ năng/, ['Kỹ năng chuyên môn', 'Kỹ năng mềm']],
+];
+const optionsFor = (action) => (FILTER_OPTIONS.find(([re]) => re.test(action)) || [null, ['Tất cả', 'Gần đây']])[1];
+
+function sampleText(uc, obj) {
+  if (/ghi chú|khuyến nghị/.test(obj)) return 'Lớp có 4 sinh viên vắng quá 20% số buổi; đề nghị nhắc nhở và theo dõi trong 2 tuần tới.';
+  if (/kết luận/.test(obj)) return 'Không đủ căn cứ kết luận gian lận; nhắc nhở sinh viên về quy chế thi.';
+  if (/kết quả (tư vấn|can thiệp|xử lý)/.test(obj)) return 'Đã trao đổi trực tiếp với sinh viên; sinh viên cam kết tham gia lớp phụ đạo 4 buổi và báo cáo lại sau 2 tuần.';
+  if (/kế hoạch|lộ trình/.test(obj)) return 'Gặp trực tiếp vào thứ Tư tuần này; giới thiệu lớp phụ đạo Thống kê; theo dõi chuyên cần hằng tuần.';
+  if (/nhận xét/.test(obj)) return 'Bài làm nắm vững khái niệm và lập luận rõ ràng; cần bổ sung ví dụ minh họa ở câu 3.';
+  if (/lý do/.test(obj)) return 'Câu trả lời đúng trọng tâm, có trích dẫn nguồn rõ ràng.';
+  if (/mô tả/.test(obj)) return 'Nhóm sinh viên đọc toàn văn và mượn sách đều đặn trong suốt học kỳ.';
+  if (/đáp án/.test(obj)) return 'Nêu được định nghĩa (2 điểm), phân tích tác động lên các bên (4 điểm), có ví dụ thực tế (2 điểm), kết luận (2 điểm).';
+  return sampleRows(uc, 1)[0].title;
+}
+
+function FormInput({ uc, tx, vals, setVals }) {
+  const obj = objectOf(tx.action);
+  const set = (k) => (e) => setVals((v) => ({ ...v, [k]: e.target ? e.target.value : e }));
+  if (/ngưỡng/.test(obj)) return (
+    <Field label={cap(obj)}>
+      <div className="flex items-center gap-4"><input type="range" min={0} max={100} value={vals.a ?? 75} onChange={set('a')} className="flex-1 accent-brand-600" aria-label={cap(obj)} /><b className="w-12 text-right text-brand-700">{vals.a ?? 75}%</b></div>
+    </Field>
+  );
+  if (/tham số|trọng số/.test(obj)) {
+    const ks = /trọng số/.test(obj) ? ['Lịch sử mượn', 'Môn học đang học', 'Xu hướng chung'] : ['Số gợi ý mỗi lần', 'Mức đa dạng chủ đề', 'Ưu tiên tài liệu mới'];
+    return <div className="space-y-3">{ks.map((k, i) => <Field key={k} label={k}><div className="flex items-center gap-4"><input type="range" min={0} max={100} value={vals[k] ?? 40 + i * 15} onChange={set(k)} className="flex-1 accent-brand-600" aria-label={k} /><b className="w-12 text-right text-brand-700">{vals[k] ?? 40 + i * 15}</b></div></Field>)}</div>;
+  }
+  if (/điểm/.test(obj)) return <div className="grid gap-4 sm:grid-cols-[160px_1fr]"><Field label="Điểm sau điều chỉnh"><Input value={vals.a ?? '7,5'} onChange={set('a')} /></Field><Field label="Lý do điều chỉnh"><Input value={vals.b ?? 'Bài làm có lập luận tốt ở câu 2'} onChange={set('b')} /></Field></div>;
+  if (/số tín chỉ/.test(obj)) return <Field label="Số tín chỉ khuyến nghị"><Input value={vals.a ?? '17'} onChange={set('a')} /></Field>;
+  if (/số lượng câu hỏi|tiêu chí/.test(obj)) {
+    const ks = /tiêu chí/.test(obj) ? [['Số câu', '30'], ['Dễ', '40%'], ['Trung bình', '40%'], ['Khó', '20%']] : [['Trắc nghiệm', '10'], ['Điền khuyết', '3'], ['Tự luận ngắn', '2']];
+    return <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{ks.map(([k, d]) => <Field key={k} label={k}><Input value={vals[k] ?? d} onChange={set(k)} /></Field>)}</div>;
+  }
+  if (/lĩnh vực|chủ đề quan tâm|sở thích/.test(obj)) {
+    const opts = ['Du lịch', 'Tài chính cá nhân', 'Ẩm thực', 'Công nghệ', 'Thời trang', 'Thể thao'];
+    const cur = vals.tags ?? ['Du lịch', 'Tài chính cá nhân'];
+    return <Field label={cap(obj)}><div className="flex flex-wrap gap-2">{opts.map((o) => <Chip key={o} active={cur.includes(o)} onClick={() => setVals((v) => ({ ...v, tags: cur.includes(o) ? cur.filter((x) => x !== o) : [...cur, o] }))}>{o}</Chip>)}</div></Field>;
+  }
+  if (/độ khó|nhãn/.test(obj)) return <Field label={cap(obj)}><Select options={['Vận dụng', 'Phân tích', 'Đánh giá', 'Sáng tạo']} value={vals.a ?? 'Phân tích'} onChange={set('a')} /></Field>;
+  if (/thông tin cơ bản/.test(obj)) return <div className="grid gap-3 sm:grid-cols-[140px_1fr_120px]"><Field label="Mã học phần"><Input defaultValue="KTE105" /></Field><Field label="Tên học phần"><Input defaultValue="Kinh tế học hành vi" /></Field><Field label="Số tín chỉ"><Input defaultValue="3" /></Field></div>;
+  if (/cân bằng tải/.test(obj)) return <div className="grid gap-3 sm:grid-cols-2"><Field label="Số máy chủ tìm kiếm"><Select options={['3 máy chủ', '4 máy chủ', '2 máy chủ']} /></Field><Field label="Cách phân phối truy vấn"><Select options={['Theo tải hiện tại', 'Luân phiên']} /></Field></div>;
+  if (/tên nhóm/.test(obj)) return <Field label="Tên nhóm"><Input value={vals.a ?? 'Nhóm đọc chuyên sâu'} onChange={set('a')} /></Field>;
+  if (/truy vấn/.test(obj)) return <Field label="Truy vấn"><Input value={vals.a ?? 'tác động của bình đẳng giới tới tiền lương'} onChange={set('a')} /></Field>;
+  return <Field label={cap(obj)}><Textarea rows={3} value={vals.a ?? sampleText(uc, obj)} onChange={set('a')} /></Field>;
+}
+
+function formConfigItems(uc, tx, vals) {
+  const obj = objectOf(tx.action);
+  if (/ngưỡng/.test(obj)) return [[cap(obj), `${vals.a ?? 75}%`], ['Phạm vi áp dụng', 'KTE101 nhóm 02'], ['Người thiết lập', ROLE[uc.role].name]];
+  if (/tham số|trọng số/.test(obj)) return Object.entries(vals).length ? Object.entries(vals).map(([k, v]) => [k, v]) : (/trọng số/.test(obj) ? [['Lịch sử mượn', 40], ['Môn học đang học', 55], ['Xu hướng chung', 70]] : [['Số gợi ý mỗi lần', 40], ['Mức đa dạng chủ đề', 55], ['Ưu tiên tài liệu mới', 70]]);
+  if (/số lượng câu hỏi/.test(obj)) return [['Trắc nghiệm', '10 câu'], ['Điền khuyết', '3 câu'], ['Tự luận ngắn', '2 câu'], ['Tổng', '15 câu']];
+  if (/cân bằng tải/.test(obj)) return [['Số máy chủ tìm kiếm', '3 máy chủ'], ['Cách phân phối truy vấn', 'Theo tải hiện tại']];
+  if (/quiz/.test(tx.action)) return [['Học liệu', 'Bài 3 — Cung, cầu và giá cân bằng'], ['Số câu', '15'], ['Thời gian làm bài', '20 phút']];
+  return [[cap(obj), 'Đã lưu']];
+}
+
+function formSummary(uc, tx, vals) {
+  const obj = objectOf(tx.action);
+  if (/điểm/.test(obj)) return [['Điểm sau điều chỉnh', vals.a ?? '7,5'], ['Lý do điều chỉnh', vals.b ?? 'Bài làm có lập luận tốt ở câu 2']];
+  if (/số tín chỉ/.test(obj)) return [['Số tín chỉ khuyến nghị', `${vals.a ?? '17'} tín chỉ`], ['Số học phần tương ứng', '6 học phần']];
+  if (/lĩnh vực|chủ đề quan tâm|sở thích/.test(obj)) return [[cap(obj), (vals.tags ?? ['Du lịch', 'Tài chính cá nhân']).join(', ')]];
+  if (/độ khó|nhãn/.test(obj)) return [[cap(obj), vals.a ?? 'Phân tích']];
+  if (/tiêu chí/.test(obj)) return [['Số câu', '30'], ['Tỷ lệ Dễ / Trung bình / Khó', '40% / 40% / 20%'], ['Ma trận đề', '3 chương × 3 mức độ']];
+  if (/thông tin cơ bản/.test(obj)) return [['Học phần', 'KTE105 — Kinh tế học hành vi · 3 tín chỉ'], ['Khung chương trình', '15 tuần · 4 chuẩn đầu ra · 3 bài kiểm tra']];
+  if (/tên nhóm/.test(obj)) return [['Tên nhóm', vals.a ?? 'Nhóm đọc chuyên sâu']];
+  if (/truy vấn/.test(obj)) return [['Truy vấn', vals.a ?? 'tác động của bình đẳng giới tới tiền lương'], ['Kết quả mới', '128 tài liệu']];
+  return [[cap(obj), vals.a ?? sampleText(uc, obj)]];
+}
+
+function pickOptions(uc, tx) {
+  const a = tx.action;
+  return /loại biểu đồ/.test(a) ? ['Cột', 'Đường']
+    : /ngôn ngữ/.test(a) ? ['Tiếng Việt', 'English']
+    : /môn học khác/.test(a) ? ['Thống kê ứng dụng', 'Kinh tế vi mô', 'Marketing căn bản']
+    : /khoảng thời gian/.test(a) ? ['Tháng 11/2026', 'Học kỳ I 2026–2027', 'Năm 2026']
+    : /chỉ số/.test(a) ? sampleRows({ stt: '395' }, 4).map((r) => r.title)
+    : /mẫu báo cáo/.test(a) ? sampleRows(uc, 3).map((r) => r.title)
+    : /hình thức can thiệp/.test(a) ? sampleRows(uc, 4).map((r) => r.title)
+    : /phần đề cương/.test(a) ? ['Tuần 5 — Thặng dư và phúc lợi', 'Tuần 6 — Chi phí sản xuất', 'Tuần 7 — Cạnh tranh hoàn hảo']
+    : /ngân hàng câu hỏi/.test(a) ? ['Ngân hàng KTE101 — 420 câu', 'Ngân hàng STA202 — 310 câu']
+    : /nội dung môn học|chủ đề/.test(a) ? ['Bài 4 — Độ co giãn', 'Bài 5 — Thặng dư và phúc lợi', 'Bài 6 — Chi phí sản xuất']
+    : /học liệu/.test(a) ? sampleRows({ stt: '270' }, 4).map((r) => r.title)
+    : /câu hỏi liên quan/.test(a) ? ['Thặng dư sản xuất là gì?', 'Giá trần ảnh hưởng thế nào tới thặng dư?']
+    : /từ khóa/.test(a) ? sampleRows(uc, 4).map((r) => r.title)
+    : sampleRows(uc, 4).map((r) => r.title);
+}
+
+function PickInput({ uc, tx, sel, setSel }) {
+  const a = tx.action;
+  const opts = pickOptions(uc, tx);
+  return (
+    <Field label={cap(objectOf(a))}>
+      <div className="grid gap-2 sm:grid-cols-2">
+        {opts.map((o, i) => (
+          <button key={o} type="button" onClick={() => setSel(i)} className={cx('flex items-center gap-2.5 rounded-[4px] px-3.5 py-3 text-left text-[13.5px] font-semibold ring-1 transition', sel === i ? 'bg-brand-50 text-brand-800 ring-2 ring-brand-500' : 'bg-white text-ink-800 ring-ink-200 hover:ring-ink-400')}>
+            <span className={cx('grid h-4 w-4 shrink-0 place-items-center rounded-full ring-2', sel === i ? 'ring-brand-600' : 'ring-ink-300')}>{sel === i && <span className="h-2 w-2 rounded-full bg-brand-600" />}</span>{o}
+          </button>
+        ))}
+      </div>
+    </Field>
+  );
+}
+
+const RECIPIENT = [
+  [/cho sinh viên|đến sinh viên/, null],
+  [/phòng công tác sinh viên/i, 'Phòng Công tác sinh viên'],
+  [/phòng ban/, 'Phòng Đào tạo'],
+  [/giảng viên/, 'TS. Nguyễn Thu Hằng — Giảng viên KTE101'],
+  [/nhân viên hỗ trợ/, 'Bộ phận Một cửa — Hỗ trợ sinh viên'],
+  [/thư điện tử/, 'Ban Giám đốc Thư viện'],
+  [/khoa phụ trách/, 'Khoa Kinh tế'],
+];
+
+/* ================= Khung thao tác ================= */
+export function TxWorkspace({ uc, tx, role, initialDone = false }) {
+  const toast = useToast();
+  const rows = useMemo(() => sampleRows(uc, 5), [uc]);
+  const [done, setDone] = useState(initialDone);
+  const [busy, setBusy] = useState(false);
+  const [vals, setVals] = useState({});
+  const [sel, setSel] = useState(/loại biểu đồ|ngôn ngữ/.test(tx.action) ? 1 : 0);
+  const [stars, setStars] = useState(4);
+  const [fmt, setFmt] = useState('Excel');
+  const k = tx.kind;
+  // Đối tượng mới do chính thao tác tạo ra (tệp vừa nộp/thêm, chỉ số mới) thay cho hàng có sẵn.
+  const created = k === 'submit' && /bài/.test(tx.action) ? { title: `Lần nộp ${/lại/.test(tx.action) ? 5 : 4} — Bài 4: Hàm và đệ quy`, sub: 'Python 3.12 · vừa nộp lúc 08:15', value: /lại/.test(tx.action) ? '9,0' : 'Đang chấm', badge: !/lại/.test(tx.action), icon: 'Code' }
+    : k === 'add' && /tài liệu mới/.test(tx.action) ? { title: 'Quy định mượn – trả tài liệu 2027', sub: 'PDF · 22 trang · vừa thêm', value: 'Quy định', badge: true, icon: 'Database' }
+    : k === 'add' && /chỉ số/.test(tx.action) ? { title: 'Tỷ lệ tài liệu số được mượn lại', sub: 'Nhóm: Hiệu quả kho · vừa thêm', value: 'Mới', badge: true, icon: 'Gauge' }
+    : null;
+  const target = created || (k === 'delete' || k === 'reject' ? rows[sel] : bestRow(rows, tx.action));
+  const notice = noticeText(tx.result);
+
+  useEffect(() => { setDone(initialDone); }, [initialDone]);
+
+  const run = () => {
+    setBusy(true);
+    setTimeout(() => {
+      setBusy(false); setDone(true);
+      const msg = notice || (tx.res === 'status' ? `Đã cập nhật: ${quotedLabel(tx.result) || 'Hoàn thành'}` : tx.res === 'download' ? 'Đã tạo tệp' : null);
+      if (msg) toast(msg);
+    }, 650);
+  };
+
+  /* ---- Kết quả (thao tác xem: hiện ngay; thao tác khác: hiện sau khi bấm) ---- */
+  const result = () => {
+    const res = tx.res;
+    const removed = ['delete', 'reject'].includes(k);
+    if (res === 'answer') return <AnswerBlock uc={uc} tx={tx} role={role} />;
+    if (res === 'download') return <DownloadBlock uc={uc} tx={tx} />;
+    if (res === 'reader') return <ReaderBlock row={target} />;
+    if (res === 'config') return <ConfigBlock items={formConfigItems(uc, tx, vals)} />;
+    if (res === 'chart') return <ChartBlock uc={uc} tx={tx} compare={k === 'compare' ? ['Sinh viên đã chọn', 'Trung bình lớp'] : null} type={k === 'pick' ? ['Cột', 'Đường'][sel] || 'Cột' : 'Cột'} />;
+    if (res === 'status') return <ItemCard row={target} status={quotedLabel(tx.result) || 'Hoàn thành'} note={doneNote(tx.result)} />;
+    if (res === 'notice') return <ItemCard row={target} note={doneNote(tx.result)} />;
+    if (res === 'list') {
+      if (k === 'history') return <HistoryBlock uc={uc} rows={rows} />;
+      const shown = removed ? rows.filter((_, i) => i !== sel) : k === 'filter' ? rows.slice(0, 4) : rows;
+      return <RowList uc={uc} rows={shown} tag={k === 'filter' ? optionsFor(tx.action)[0] : null} mark={k === 'run' ? (i) => (i < 2 ? 'Mới' : null) : null} />;
+    }
+    if (k === 'compare') return <ChartBlock uc={uc} tx={tx} compare={['Sinh viên đã chọn', 'Trung bình lớp']} />;
+    if (k === 'form') return <UpdatedBlock uc={uc} tx={tx} row={target} vals={vals} />;
+    if (k === 'pick') return <DetailBlock uc={uc} tx={tx} row={{ title: pickOptions(uc, tx)[sel], sub: '', icon: 'CircleCheck', value: '' }} updated="Đã chọn" />;
+    return <DetailBlock uc={uc} tx={tx} row={target} updated={!tx.view && ['form', 'pick', 'approve'].includes(k) ? 'Đã cập nhật lúc 08:15 hôm nay' : null} />;
+  };
+
+  /* ---- Đầu vào của thao tác ---- */
+  const input = () => {
+    if (k === 'form') return <><ItemCard row={target} /><div className="mt-4"><FormInput uc={uc} tx={tx} vals={vals} setVals={setVals} /></div></>;
+    if (k === 'pick') return <PickInput uc={uc} tx={tx} sel={sel} setSel={setSel} />;
+    if (k === 'chat') return <Field label="Nội dung"><Textarea rows={3} defaultValue={answerOf(uc, tx).q} /></Field>;
+    if (k === 'search') return (
+      <div className="relative"><Icon name="Search" size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-600" />
+        <input defaultValue={/tiếng anh/i.test(tx.action) ? 'gender pay gap' : /từ khóa/.test(tx.action) ? 'độ co giãn' : 'tác động của bình đẳng giới tới thị trường lao động'} className="h-12 w-full rounded-[4px] bg-white pl-10 pr-3 text-[14.5px] ring-2 ring-inset ring-brand-200 focus:outline-none focus:ring-brand-500" aria-label="Nội dung tìm kiếm" /></div>
+    );
+    if (k === 'rate') return (
+      <div className="space-y-4"><ItemCard row={target} />
+        <div className="flex items-center gap-4"><Stars value={stars} onChange={setStars} size={28} /><span className="text-[13.5px] font-semibold text-sun-700">{['', 'Chưa hữu ích', 'Tạm được', 'Ổn', 'Hữu ích', 'Rất hữu ích'][stars]}</span></div>
+        <Field label="Góp ý thêm"><Input placeholder="Không bắt buộc" /></Field>
+      </div>
+    );
+    if (k === 'submit') return (
+      <Card className="flex items-center gap-3 rounded-[4px] border-2 border-dashed border-ink-300 p-4 ring-0">
+        <Icon name="FileCode" size={20} className="text-brand-600" />
+        <div className="flex-1"><p className="text-[14px] font-semibold">{/câu trả lời/.test(tx.action) ? 'cau2_ban_sua.txt' : 'bai4_ham_de_quy.py'}</p><p className="text-[12px] text-ink-500">4,2 KB · hạn nộp 23:59, 10/12/2026</p></div>
+        <Badge tone="mint" icon="Check">Đã chọn tệp</Badge>
+      </Card>
+    );
+    if (k === 'send') {
+      const rec = (RECIPIENT.find(([re]) => re.test(tx.action)) || [null, 'Phòng Đào tạo'])[1] || target.title;
+      return <div className="space-y-4"><ItemCard row={target} /><Field label="Người nhận"><div className="flex min-h-10 items-center rounded-[3px] px-2 ring-1 ring-inset ring-ink-200"><Badge tone="brand" icon="User">{rec}</Badge></div></Field></div>;
+    }
+    if (k === 'export') return (
+      <div className="space-y-4">
+        <Field label="Định dạng tệp"><div className="flex gap-2">{['Excel', 'PDF', 'CSV'].map((f) => <Chip key={f} active={fmt === f} onClick={() => setFmt(f)}>{f}</Chip>)}</div></Field>
+        <RowList uc={uc} rows={rows.slice(0, 3)} />
+      </div>
+    );
+    if (k === 'delete' || k === 'reject') return <RowList uc={uc} rows={rows} selectable selected={sel} onSelect={setSel} />;
+    if (k === 'add' && /tài liệu mới/.test(tx.action)) return <Card className="flex items-center gap-3 rounded-[4px] border-2 border-dashed border-ink-300 p-4 ring-0"><Icon name="FileUp" size={20} className="text-brand-600" /><div className="flex-1"><p className="text-[14px] font-semibold">Quy_dinh_muon_tra_2027.pdf</p><p className="text-[12px] text-ink-500">1,8 MB · 22 trang</p></div><Badge tone="mint" icon="Check">Đã chọn tệp</Badge></Card>;
+    if (k === 'add' && /chỉ số/.test(tx.action)) return <div className="grid gap-3 sm:grid-cols-2"><Field label="Tên chỉ số"><Input defaultValue="Tỷ lệ tài liệu số được mượn lại" /></Field><Field label="Nhóm chỉ số"><Select options={['Hiệu quả kho', 'Lưu thông', 'Bao phủ', 'Đầu tư']} /></Field></div>;
+    return <ItemCard row={target} />;
+  };
+
+  return (
+    <Card className="overflow-hidden rounded-[6px]">
+      <div className="flex items-start gap-3 border-b border-ink-200 px-5 py-4 sm:px-6">
+        <span className={cx('grid h-10 w-10 shrink-0 place-items-center rounded-[4px] ring-1 ring-inset', tx.view ? toneClass('ink') : toneClass('brand'))}><Icon name={tx.icon} size={19} /></span>
+        <div className="min-w-0">
+          <h3 className="text-[19px] leading-snug">{tx.text}</h3>
+          <p className="mt-0.5 text-[12.5px] text-ink-500">{uc.name}</p>
+        </div>
+      </div>
+      <div className="space-y-4 px-5 py-5 sm:px-6">
+        {tx.view ? (
+          <>
+            {k === 'filter' && <div className="flex flex-wrap items-center gap-2"><span className="text-[13px] font-semibold text-ink-600">Lọc theo:</span>{optionsFor(tx.action).map((o, i) => <Chip key={o} active={i === 0}>{o}</Chip>)}</div>}
+            {result()}
+          </>
+        ) : (
+          <>
+            {input()}
+            <div className="flex items-center gap-3 border-t border-ink-100 pt-4">
+              <Button variant={k === 'delete' || k === 'reject' ? 'danger' : 'primary'} icon={busy ? 'LoaderCircle' : tx.icon} onClick={run} disabled={busy}>{busy ? 'Đang xử lý…' : tx.btn}</Button>
+            </div>
+            {done && (
+              <section className="space-y-3 border-t border-ink-100 pt-4" aria-label="Kết quả">
+                <p className="text-[12.5px] font-bold uppercase tracking-wide text-ink-500">Kết quả</p>
+                {(notice || tx.res === 'status' || ['delete', 'reject'].includes(k) || tx.res === 'download' || tx.res === 'config' || (tx.res === 'detail' && k === 'form')) && (
+                  <Banner tone={k === 'delete' || k === 'reject' ? 'brand' : 'mint'} icon={k === 'delete' ? 'Trash2' : 'CircleCheck'}>
+                    {notice || (tx.res === 'status' ? `Đã chuyển sang trạng thái “${quotedLabel(tx.result) || 'Hoàn thành'}”` : k === 'delete' ? `Đã xóa “${rows[sel].title}”` : k === 'reject' ? `Đã loại bỏ “${rows[sel].title}”` : tx.res === 'download' ? 'Đã tạo tệp, sẵn sàng tải về' : tx.res === 'config' ? 'Đã lưu cấu hình' : 'Đã lưu thay đổi')}
+                  </Banner>
+                )}
+                {result()}
+              </section>
+            )}
+          </>
+        )}
+      </div>
+    </Card>
+  );
+}

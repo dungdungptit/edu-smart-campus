@@ -1,101 +1,107 @@
 /**
- * Phân loại giao dịch → kiểu giao diện.
+ * Phân loại giao dịch.
  *
- * Mỗi quy tắc được thử theo thứ tự từ trên xuống; quy tắc đầu tiên khớp sẽ thắng.
- *  - `prefix`: giao dịch BẮT ĐẦU bằng một trong các cụm từ (không phân biệt hoa thường)
- *  - `contains`: (tuỳ chọn) giao dịch phải CHỨA thêm một trong các cụm từ này
- *
- * Muốn thêm từ khoá mới: thêm cụm từ vào `prefix`/`contains` của quy tắc phù hợp,
- * hoặc thêm một quy tắc mới trỏ tới một `type` có trong TRANSACTION_TYPES bên dưới.
+ * Mỗi giao dịch trong bảng dự toán có dạng "<Vai trò> thực hiện <thao tác>. Hệ thống <kết quả>."
+ *  - ACTION_RULES: nhận diện loại thao tác theo cụm từ mở đầu (thử theo thứ tự, quy tắc đầu tiên khớp sẽ thắng).
+ *    `view: true` → thao tác XEM, hiển thị dạng hàng danh sách; còn lại là THAO TÁC, hiển thị dạng nút.
+ *  - RESULT_RULES: nhận diện kiểu kết quả hệ thống trả về để dựng phần "kết quả" sau khi bấm.
  */
-export const TRANSACTION_RULES = [
-  { type: 'chat', prefix: ['hỏi', 'trò chuyện', 'đặt câu hỏi'] },
-  { type: 'search', prefix: ['tìm', 'nhập truy vấn', 'tra cứu'] },
-  { type: 'grade', prefix: ['chấm'] },
-  { type: 'compare', prefix: ['so sánh'] },
-  { type: 'track', prefix: ['theo dõi'] },
-
-  { type: 'history', prefix: ['xem lịch sử', 'xem nhật ký'] },
-  { type: 'approve', prefix: ['xem'], contains: [' và duyệt', '/duyệt'] },
-  { type: 'edit', prefix: ['xem'], contains: [' và sửa', '/sửa', ' và chỉnh'] },
-  {
-    type: 'report',
-    prefix: ['xem'],
-    contains: ['báo cáo', 'thống kê', 'biểu đồ', 'phân bố', 'xu hướng', 'tổng hợp', 'hiệu quả', 'độ chính xác', 'dashboard', 'phân tích', 'mức độ', 'tiến độ', 'điểm đánh giá'],
-  },
-  { type: 'list', prefix: ['xem'], contains: ['danh sách', 'kết quả tìm kiếm'] },
-  { type: 'detail', prefix: ['xem'], contains: ['chi tiết', 'lý do', 'giải thích', 'trước', 'ý định', 'hồ sơ'] },
-  { type: 'list', prefix: ['xem', 'xử lý'] },
-
-  { type: 'filter', prefix: ['lọc', 'sắp xếp', 'phân loại'] },
-  { type: 'export', prefix: ['xuất', 'tải xuống', 'in '] },
-  { type: 'rate', prefix: ['đánh giá', 'phản hồi', 'bình chọn'] },
-  { type: 'approve', prefix: ['duyệt', 'xác nhận', 'kiểm tra', 'kiểm duyệt', 'phê duyệt'] },
-  { type: 'config', prefix: ['cấu hình', 'đặt ', 'thiết lập', 'áp dụng', 'tùy chỉnh', 'tuỳ chỉnh', 'tùy chọn', 'bật', 'khóa/mở'] },
-  { type: 'delete', prefix: ['xóa', 'xoá', 'loại bỏ', 'ẩn', 'gỡ'] },
-  { type: 'submit', prefix: ['nộp', 'tải lên', 'upload'] },
-  { type: 'send', prefix: ['gửi', 'chuyển', 'chia sẻ', 'thông báo'] },
-  { type: 'open', prefix: ['mở', 'đọc', 'phát'] },
-  { type: 'save', prefix: ['lưu', 'đánh dấu'] },
-  { type: 'pick', prefix: ['chọn'] },
-  { type: 'create', prefix: ['thêm', 'tạo', 'sinh', 'soạn', 'ghép'] },
-  { type: 'edit', prefix: ['sửa', 'cập nhật', 'điều chỉnh', 'đổi', 'gắn', 'ghi', 'nhập', 'bổ sung', 'chỉnh'] },
+export const ACTION_RULES = [
+  { kind: 'unlock', re: /^mở khóa/, icon: 'LockOpen', btn: 'Mở khóa' },
+  { kind: 'open', re: /^mở /, icon: 'ExternalLink', view: true },
+  { kind: 'history', re: /^xem lịch sử|^xem nhật ký/, icon: 'History', view: true },
+  { kind: 'chart', re: /^xem (biểu đồ|dashboard|báo cáo|thống kê|tổng quan|tổng hợp|tỷ lệ|mức độ (tiến bộ|cải thiện)|tác động|thời gian)/, icon: 'ChartColumn', view: true },
+  { kind: 'view', re: /^xem /, icon: 'Eye', view: true },
+  { kind: 'filter', re: /^(lọc|sắp xếp)/, icon: 'ListFilter', view: true },
+  { kind: 'compare', re: /^so sánh/, icon: 'GitCompare', view: true },
+  { kind: 'chat', re: /^(đặt câu hỏi|gửi câu hỏi|nhập mô tả tình huống|yêu cầu chatbot)/, icon: 'MessagesSquare', btn: 'Gửi câu hỏi' },
+  { kind: 'search', re: /^(tìm kiếm|nhập truy vấn|nhập từ khóa)/, icon: 'Search', btn: 'Tìm kiếm' },
+  { kind: 'submit', re: /^nộp lại/, icon: 'Upload', btn: 'Nộp lại' },
+  { kind: 'submit', re: /^nộp/, icon: 'Upload', btn: 'Nộp bài' },
+  { kind: 'rate', re: /^(đánh giá|gửi phản hồi)/, icon: 'Star', btn: 'Gửi đánh giá' },
+  { kind: 'export', re: /^xuất (?!bản )/, icon: 'Download', btn: 'Xuất tệp' },
+  { kind: 'approve', re: /^duyệt/, icon: 'CircleCheck', btn: 'Duyệt' },
+  { kind: 'approve', re: /^xác nhận/, icon: 'CircleCheck', btn: 'Xác nhận' },
+  { kind: 'reject', re: /^từ chối/, icon: 'CircleX', btn: 'Từ chối' },
+  { kind: 'reject', re: /^loại bỏ/, icon: 'CircleX', btn: 'Loại bỏ' },
+  { kind: 'delete', re: /^xóa/, icon: 'Trash2', btn: 'Xóa' },
+  { kind: 'send', re: /^gửi/, icon: 'Send', btn: 'Gửi' },
+  { kind: 'send', re: /^chuyển câu hỏi/, icon: 'Forward', btn: 'Chuyển câu hỏi' },
+  { kind: 'publish', re: /^công bố/, icon: 'Megaphone', btn: 'Công bố' },
+  { kind: 'publish', re: /^ban hành/, icon: 'Stamp', btn: 'Ban hành' },
+  { kind: 'publish', re: /^xuất bản /, icon: 'Globe', btn: 'Xuất bản' },
+  { kind: 'lock', re: /^khóa/, icon: 'Lock', btn: 'Khóa tua nhanh' },
+  { kind: 'status', re: /^kích hoạt/, icon: 'Power', btn: 'Kích hoạt' },
+  { kind: 'status', re: /^đánh dấu/, icon: 'Flag', btn: 'Đánh dấu' },
+  { kind: 'add', re: /^thêm/, icon: 'Plus', btn: 'Thêm' },
+  { kind: 'add', re: /^lưu/, icon: 'Save', btn: 'Lưu' },
+  { kind: 'add', re: /^đăng ký/, icon: 'CalendarCheck', btn: 'Đăng ký' },
+  { kind: 'pick', re: /^chọn/, icon: 'MousePointerClick', btn: 'Chọn' },
+  { kind: 'pick', re: /^(chuyển đổi|chuyển ngữ cảnh|thay đổi)/, icon: 'MousePointerClick', btn: 'Áp dụng' },
+  { kind: 'run', re: /^(yêu cầu|chạy thử|kiểm tra)/, icon: 'Sparkles' },
+  { kind: 'form', re: /^(chỉnh sửa|điều chỉnh|thiết lập|gắn nhãn|nhập|bổ sung|ghi nhận|lập kế hoạch)/, icon: 'Pencil', btn: 'Lưu' },
 ];
 
-/**
- * Siêu dữ liệu từng kiểu: nhãn, icon (tên trong lucide-react), tông màu, vai trò control.
- * `control`: cách hiển thị giao dịch trong thẻ tính năng
- *   - 'primary'  → nút hành động chính
- *   - 'chip'     → chip bộ lọc
- *   - 'row'      → hàng danh sách có icon
- */
-export const TRANSACTION_TYPES = {
-  list:    { label: 'Danh sách',  icon: 'ClipboardList',      tone: 'ink',   control: 'row',     cta: 'Làm mới' },
-  detail:  { label: 'Chi tiết',   icon: 'Info',               tone: 'ink',   control: 'row',     cta: 'Đóng' },
-  history: { label: 'Lịch sử',    icon: 'History',            tone: 'ink',   control: 'row',     cta: 'Tải thêm' },
-  report:  { label: 'Báo cáo',    icon: 'ChartColumn',        tone: 'iris',  control: 'row',     cta: 'Xuất báo cáo' },
-  track:   { label: 'Theo dõi',   icon: 'Activity',           tone: 'iris',  control: 'row',     cta: 'Bật nhắc' },
-  compare: { label: 'So sánh',    icon: 'GitCompare',         tone: 'iris',  control: 'row',     cta: 'Xuất so sánh' },
-  filter:  { label: 'Bộ lọc',     icon: 'SlidersHorizontal',  tone: 'sun',   control: 'chip',    cta: 'Áp dụng bộ lọc' },
-  search:  { label: 'Tìm kiếm',   icon: 'Search',             tone: 'sun',   control: 'chip',    cta: 'Tìm kiếm' },
-  export:  { label: 'Xuất file',  icon: 'Download',           tone: 'brand', control: 'primary', cta: 'Xuất file' },
-  rate:    { label: 'Đánh giá',   icon: 'Star',               tone: 'sun',   control: 'primary', cta: 'Gửi đánh giá' },
-  approve: { label: 'Phê duyệt',  icon: 'CircleCheck',        tone: 'mint',  control: 'primary', cta: 'Duyệt' },
-  config:  { label: 'Cấu hình',   icon: 'Settings',           tone: 'ink',   control: 'primary', cta: 'Lưu cấu hình' },
-  delete:  { label: 'Xóa',        icon: 'Trash2',             tone: 'danger',control: 'primary', cta: 'Xóa mục đã chọn' },
-  submit:  { label: 'Nộp',        icon: 'Upload',             tone: 'brand', control: 'primary', cta: 'Nộp bài' },
-  send:    { label: 'Gửi',        icon: 'Send',               tone: 'brand', control: 'primary', cta: 'Gửi' },
-  open:    { label: 'Mở',         icon: 'ExternalLink',       tone: 'ink',   control: 'row',     cta: 'Mở toàn màn hình' },
-  save:    { label: 'Lưu',        icon: 'Save',               tone: 'brand', control: 'primary', cta: 'Lưu' },
-  pick:    { label: 'Chọn',       icon: 'MousePointerClick',  tone: 'brand', control: 'primary', cta: 'Tiếp tục' },
-  create:  { label: 'Tạo mới',    icon: 'Plus',               tone: 'brand', control: 'primary', cta: 'Tạo' },
-  edit:    { label: 'Chỉnh sửa',  icon: 'Pencil',             tone: 'ink',   control: 'primary', cta: 'Lưu thay đổi' },
-  chat:    { label: 'Hỏi đáp',    icon: 'MessagesSquare',     tone: 'iris',  control: 'primary', cta: 'Gửi câu hỏi' },
-  grade:   { label: 'Chấm điểm',  icon: 'Award',              tone: 'mint',  control: 'primary', cta: 'Xác nhận điểm' },
-};
+const STOP = /\s(từ|theo|cho|của|ở|thay|về|sau|với|dùng|đã|được)\s.*$/;
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
-export function classifyTransaction(text) {
-  const t = text.toLowerCase().trim();
-  for (const rule of TRANSACTION_RULES) {
-    const hitPrefix = rule.prefix.some((p) => t.startsWith(p));
-    if (!hitPrefix) continue;
-    if (rule.contains && !rule.contains.some((c) => t.includes(c))) continue;
-    return rule.type;
-  }
-  return 'list';
+/** Nhãn nút xác nhận trong màn thao tác (1 nút = 1 hành động). */
+function runLabel(action) {
+  let a = action.replace(/^yêu cầu (chatbot )?/, '');
+  a = a.replace(STOP, '');
+  return cap(a.split(' ').slice(0, 6).join(' '));
 }
 
-export function transactionMeta(text) {
-  const type = classifyTransaction(text);
-  return { type, ...TRANSACTION_TYPES[type] };
+export function classifyAction(action) {
+  const t = action.toLowerCase().trim();
+  const rule = ACTION_RULES.find((r) => r.re.test(t)) || { kind: 'view', icon: 'Eye', view: true };
+  return {
+    kind: rule.kind,
+    icon: rule.icon,
+    view: !!rule.view,
+    btn: rule.kind === 'run' ? runLabel(t) : rule.btn,
+  };
 }
 
-/** Icon cho nhóm chức năng — khớp theo từ khoá trong tên nhóm (thử theo thứ tự). */
+/** Kiểu kết quả theo câu "Hệ thống …". */
+export const RESULT_RULES = [
+  ['download', /liên kết tải về/],
+  ['answer', /câu trả lời|hướng xử lý|nội dung trả lời|đề kiểm tra được gợi ý|chuẩn đầu ra được gợi ý|phương pháp học (được gợi ý|thay thế)/],
+  ['status', /trạng thái "|nhãn "|trạng thái hoàn thành/],
+  ['reader', /hiển thị (nội dung (học liệu|tài liệu|tài nguyên)|học liệu tại|tài liệu tại|trang đăng ký)/],
+  ['config', /cấu hình/],
+  ['chart', /biểu đồ|dashboard/],
+  ['notice', /thông báo|xác nhận đã tiếp nhận/],
+  ['list', /danh sách|bảng |kết quả (tìm kiếm|mới|ưu tiên)|của từng|theo từng/],
+];
+export function classifyResult(result) {
+  const t = result.toLowerCase();
+  const hit = RESULT_RULES.find(([, re]) => re.test(t));
+  return hit ? hit[0] : 'detail';
+}
+
+/** Trích nhãn trạng thái/nhãn trong ngoặc kép, ví dụ "Đã duyệt". */
+export function quotedLabel(result) {
+  const m = result.match(/"([^"]+)"/);
+  return m ? m[1] : null;
+}
+
+/** Trích nội dung thông báo, ví dụ "thông báo thêm thành công" → "Thêm thành công". */
+export function noticeText(result) {
+  const m = result.match(/thông báo ([^.,]+)/);
+  if (m) return cap(m[1].trim());
+  if (/xác nhận đã tiếp nhận/.test(result)) return 'Đã tiếp nhận';
+  return null;
+}
+
+export { cap };
+
+/** Icon nhóm chức năng — khớp theo từ khoá trong tên nhóm (thử theo thứ tự). */
 export const GROUP_ICON_RULES = [
-  ['lộ trình', 'Route'],
+  ['lộ trình học tập cá nhân', 'Route'],
   ['thích ứng', 'WandSparkles'],
   ['tạo nội dung', 'Sparkles'],
-  ['lập trình', 'Code'],
+  ['nộp bài', 'Code'],
   ['tổ chức thi', 'Trophy'],
   ['tua video', 'MonitorPlay'],
   ['gia sư', 'Bot'],
@@ -105,12 +111,12 @@ export const GROUP_ICON_RULES = [
   ['dự đoán', 'TrendingUp'],
   ['khoảng trống', 'Target'],
   ['phân tích và báo cáo cơ bản', 'ChartColumn'],
-  ['giảng viên', 'Presentation'],
+  ['hỗ trợ giảng viên', 'Presentation'],
   ['cố vấn', 'Users'],
   ['trợ lý ai', 'MessagesSquare'],
-  ['cá nhân hóa', 'UserRoundCog'],
   ['rèn luyện', 'FileBarChart'],
-  ['chương trình đào tạo', 'BookOpen'],
+  ['cá nhân hóa học liệu', 'UserRoundCog'],
+  ['chương trình đào tạo, môn học', 'BookOpen'],
   ['mooc', 'Globe'],
   ['hành vi đọc', 'Library'],
   ['ngữ nghĩa', 'Languages'],
